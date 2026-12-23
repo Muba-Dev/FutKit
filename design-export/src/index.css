@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-canvas: #f8fafc;
+  --color-paper: #ffffff;
+  --color-soft: #eef2ff;
+  --color-ink: #1e1b4b;
+  --color-brand: #1e1b4b;
+  --color-brand-active: #1e1b4b;
+  --color-muted: #475569;
+  --color-line: #e2e8f0;
+  --color-gold: #f59e0b;
+  --color-emerald: #10b981;
+  --color-warm: #fef3c7;
+  --color-warm-ink: #78350f;
+  --color-success: #d1fae5;
+  --color-success-ink: #065f46;
+  --color-error: #ffe4e6;
+  --color-error-ink: #9f1239;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --color-canvas: #0f172a;
+    --color-paper: #1e293b;
+    --color-soft: #30395b;
+    --color-ink: #f1f5f9;
+    --color-brand-active: #c7d2fe;
+    --color-muted: #cbd5e1;
+    --color-line: #40506a;
+    --color-warm: #493619;
+    --color-warm-ink: #fde68a;
+    --color-success: #123f36;
+    --color-success-ink: #a7f3d0;
+    --color-error: #52273a;
+    --color-error-ink: #fecdd3;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

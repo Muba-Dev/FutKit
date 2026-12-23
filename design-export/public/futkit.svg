@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="futkit-title">
+  <title id="futkit-title">FUTKIT</title>
+  <rect width="512" height="512" rx="110" fill="#1e1b4b"/>
+  <g fill="none" stroke="#f59e0b" stroke-width="21" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m104 215 152-75 152 75-152 75zM164 248v77c56 50 128 50 184 0v-77m60-33v91"/>
+  </g>
+</svg>

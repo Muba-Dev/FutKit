@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: ["class"],
+  darkMode: ["class", '[data-theme="dark"]'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -10,25 +10,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          navy: "#1E1B4B",
-          indigo: "#4F46E5",
-          amber: "#F59E0B",
-          emerald: "#10B981",
-          bg: "#F8FAFC",
-        },
+        canvas: "var(--color-canvas)",
+        paper: "var(--color-paper)",
+        soft: "var(--color-soft)",
+        ink: "var(--color-ink)",
+        brand: "var(--color-brand)",
+        "brand-active": "var(--color-brand-active)",
+        muted: "var(--color-muted)",
+        line: "var(--color-line)",
+        gold: "var(--color-gold)",
+        emerald: "var(--color-emerald)",
+        warm: "var(--color-warm)",
+        "warm-ink": "var(--color-warm-ink)",
+        success: "var(--color-success)",
+        "success-ink": "var(--color-success-ink)",
+        error: "var(--color-error)",
+        "error-ink": "var(--color-error-ink)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-      },
-      boxShadow: {
-        card: "0 1px 2px rgba(15,23,42,.04), 0 6px 16px rgba(15,23,42,.04)",
       },
       borderRadius: {
-        xl: "16px",
+        "3xl": "1.75rem",
       },
     },
   },
-  plugins: [],
+  plugins: [require("@tailwindcss/container-queries")],
 } satisfies Config;
