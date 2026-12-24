@@ -13,7 +13,7 @@ export async function GET(
   const { id } = await params;
   const { data: material, error } = await supabase
     .from("materials")
-    .select("id, file_path, title, verified, uploaded_by")
+    .select("id, file_path, title, verified, review_status, uploaded_by")
     .eq("id", id)
     .maybeSingle();
 
@@ -26,7 +26,7 @@ export async function GET(
       (await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()).data?.role === "admin"
     : false;
 
-  if (!material.verified && !isOwnerOrAdmin) {
+  if (material.review_status !== "verified" && !material.verified && !isOwnerOrAdmin) {
     return NextResponse.json({ error: "This material is awaiting verification." }, { status: 403 });
   }
 

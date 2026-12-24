@@ -25,6 +25,9 @@ export type DbMaterial = {
   type: "note" | "past_question" | "revision";
   title: string;
   session: string | null;
+  semester: "1st" | "2nd" | null;
+  topic: string | null;
+  review_status: "draft" | "pending_review" | "verified" | "rejected";
   file_path: string;
   file_size_bytes: number | null;
   verified: boolean;
@@ -66,7 +69,7 @@ export async function listCourses(client: SupabaseBrowserClient): Promise<DbCour
 
 export async function listMaterials(
   client: SupabaseBrowserClient,
-  options: { verified?: boolean; courseId?: string } = {}
+  options: { verified?: boolean; reviewStatus?: DbMaterial["review_status"]; courseId?: string } = {}
 ): Promise<DbMaterial[]> {
   let query = client
     .from("materials")
@@ -74,6 +77,7 @@ export async function listMaterials(
     .order("created_at", { ascending: false })
     .limit(100);
   if (options.verified !== undefined) query = query.eq("verified", options.verified);
+  if (options.reviewStatus) query = query.eq("review_status", options.reviewStatus);
   if (options.courseId) query = query.eq("course_id", options.courseId);
   const { data, error } = await query;
   if (error) throw new Error(error.message);
@@ -88,6 +92,8 @@ export async function uploadMaterial(
     type: DbMaterial["type"];
     title: string;
     session: string;
+    semester: "1st" | "2nd";
+    topic: string;
     file: File;
   }
 ): Promise<DbMaterial> {
@@ -105,6 +111,10 @@ export async function uploadMaterial(
       type: input.type,
       title: input.title.trim(),
       session: input.session.trim() || null,
+      semester: input.semester,
+      topic: input.topic.trim() || null,
+      review_status: "pending_review",
+      submitted_at: new Date().toISOString(),
       file_path: path,
       file_size_bytes: input.file.size,
       verified: false,
@@ -122,14 +132,16 @@ export async function uploadMaterial(
 export async function reviewMaterial(
   client: SupabaseBrowserClient,
   id: string,
-  decision: { verified: boolean; rejectionNote?: string }
+  decision: { status: "verified" | "rejected"; rejectionNote?: string }
 ): Promise<void> {
   const { error } = await client
     .from("materials")
     .update({
-      verified: decision.verified,
-      verified_at: decision.verified ? new Date().toISOString() : null,
-      rejection_note: decision.verified ? null : decision.rejectionNote ?? null,
+      review_status: decision.status,
+      reviewed_at: new Date().toISOString(),
+      verified: decision.status === "verified",
+      verified_at: decision.status === "verified" ? new Date().toISOString() : null,
+      rejection_note: decision.status === "rejected" ? decision.rejectionNote ?? "Review required." : null,
     })
     .eq("id", id);
   if (error) throw new Error(error.message);

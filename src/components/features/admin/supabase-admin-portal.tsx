@@ -29,6 +29,8 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
   const [type, setType] = useState<DbMaterial["type"]>("past_question");
   const [title, setTitle] = useState("");
   const [session, setSession] = useState("");
+  const [semester, setSemester] = useState<"1st" | "2nd">("1st");
+  const [topic, setTopic] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
   const load = useCallback(async () => {
@@ -51,8 +53,10 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
 
   useEffect(() => { void load(); }, [load]);
 
-  const drafts = materials.filter(m => !m.verified && (isAdmin || m.uploaded_by === userId));
-  const published = materials.filter(m => m.verified);
+  const drafts = materials.filter(m =>
+    m.review_status !== "verified" && (isAdmin || m.uploaded_by === userId)
+  );
+  const published = materials.filter(m => m.review_status === "verified");
 
   async function handleUpload(event: React.FormEvent) {
     event.preventDefault();
@@ -67,29 +71,32 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
         type,
         title: title.trim() || file.name.replace(/\.[^.]+$/, ""),
         session,
+        semester,
+        topic,
         file,
       });
       setMaterials(prev => [created, ...prev]);
       setTitle("");
       setSession("");
+      setTopic("");
       setFile(null);
       const input = document.getElementById("futkit-material-file") as HTMLInputElement | null;
       if (input) input.value = "";
-      setNotice("Draft uploaded. It will be visible to students once an admin verifies it.");
+      setNotice("Submitted for review. It will be visible only after an admin verifies it.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed.");
     }
     setBusy("");
   }
 
-  async function handleReview(material: DbMaterial, verified: boolean) {
+  async function handleReview(material: DbMaterial, status: "verified" | "rejected") {
     if (!client) return;
     setBusy(material.id);
     setError("");
     try {
-      await reviewMaterial(client, material.id, { verified });
-      setMaterials(prev => prev.map(m => m.id === material.id ? { ...m, verified } : m));
-      setNotice(verified ? "Material verified and published to students." : "Material returned to draft.");
+      await reviewMaterial(client, material.id, { status });
+      setMaterials(prev => prev.map(m => m.id === material.id ? { ...m, review_status: status, verified: status === "verified" } : m));
+      setNotice(status === "verified" ? "Material verified and published to students." : "Material rejected and kept out of student catalog.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not update material.");
     }
@@ -115,7 +122,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
       <article className={card}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold">Upload study material</h2>
-          <FutKitBadge tone="gold">Draft until verified</FutKitBadge>
+          <FutKitBadge tone="gold">Pending review until verified</FutKitBadge>
         </div>
         <form onSubmit={e => void handleUpload(e)} className="grid gap-2.5">
           <label className="grid gap-1 text-sm font-bold">
@@ -137,6 +144,19 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
             <label className="grid gap-1 text-sm font-bold">
               Session / year
               <input className={field} placeholder="e.g. 2023/2024" value={session} onChange={e => setSession(e.target.value)} />
+            </label>
+          </div>
+          <div className="grid gap-2.5 @min-[440px]:grid-cols-2">
+            <label className="grid gap-1 text-sm font-bold">
+              Semester
+              <select className={field} value={semester} onChange={e => setSemester(e.target.value as "1st" | "2nd")}>
+                <option value="1st">1st semester</option>
+                <option value="2nd">2nd semester</option>
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-bold">
+              Topic tag
+              <input className={field} placeholder="e.g. Limits" value={topic} onChange={e => setTopic(e.target.value)} />
             </label>
           </div>
           <label className="grid gap-1 text-sm font-bold">
@@ -173,11 +193,12 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
             {drafts.map(m => (
               <div key={m.id} className="rounded-xl border border-line bg-soft/40 p-2.5">
                 <p className="text-sm font-extrabold">{m.title}</p>
-                <p className="text-xs text-muted">{m.courses?.code ?? "Course"} · {m.type.replace("_", " ")} · {m.session ?? "No session"}</p>
+                <p className="text-xs text-muted">{m.courses?.code ?? "Course"} · {m.session ?? "No session"} · {m.semester ?? "No semester"} semester · {m.topic ?? "No topic"}</p>
+                <p className="mt-1 text-[11px] font-bold uppercase text-muted">{m.review_status.replace("_", " ")}</p>
                 {m.rejection_note && <p className="mt-1 text-xs text-error-ink">Note: {m.rejection_note}</p>}
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {isAdmin && <button className={`${primary} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, true)}>Verify &amp; publish</button>}
-                  {isAdmin && <button className={`${btn} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, false)}>Unpublish</button>}
+                  {isAdmin && <button className={`${primary} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, "verified")}>Verify &amp; publish</button>}
+                  {isAdmin && <button className={`${btn} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, "rejected")}>Reject</button>}
                   <a className={`${btn} min-h-9 px-3 text-xs`} href={`/api/materials/${m.id}/download`}>Preview</a>
                   <button className={`${btn} min-h-9 px-3 text-xs text-error-ink`} disabled={!!busy} onClick={() => void handleDelete(m)}>Delete</button>
                 </div>

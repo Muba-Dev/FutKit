@@ -13,17 +13,6 @@ do $$ begin
   create type material_type as enum ('note', 'past_question', 'revision');
 exception when duplicate_object then null; end $$;
 
--- Role helpers (security definer avoids recursive RLS on public.profiles)
-create or replace function public.is_admin()
-returns boolean
-language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'); $$;
-
-create or replace function public.is_rep_or_admin()
-returns boolean
-language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('rep', 'admin')); $$;
-
 -- Schools / Departments / Courses
 create table if not exists public.schools (
   id uuid primary key default gen_random_uuid(),
@@ -37,6 +26,26 @@ create table if not exists public.departments (
   name text not null,
   unique (school_id, name)
 );
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  role user_role not null default 'student',
+  department_id uuid references public.departments(id),
+  level text check (level is null or level in ('100L', '200L', '300L', '400L')),
+  semester text check (semester is null or semester in ('1st', '2nd')),
+  created_at timestamptz not null default now()
+);
+
+-- Role helpers (security definer avoids recursive RLS on public.profiles)
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'); $$;
+
+create or replace function public.is_rep_or_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.profiles p where p.id = auth.uid() and p.role in ('rep', 'admin')); $$;
 
 -- Auto-create a student profile for every new auth user
 create or replace function public.handle_new_user()
@@ -56,15 +65,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
-create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  role user_role not null default 'student',
-  department_id uuid references public.departments(id),
-  level text check (level is null or level in ('100L', '200L', '300L', '400L')),
-  semester text check (semester is null or semester in ('1st', '2nd')),
-  created_at timestamptz not null default now()
-);
-
 create table if not exists public.courses (
   id uuid primary key default gen_random_uuid(),
   department_id uuid references public.departments(id) on delete set null,
@@ -76,18 +76,25 @@ create table if not exists public.courses (
   created_at timestamptz not null default now()
 );
 
--- Materials: reps upload drafts (verified=false); only admins publish (verified=true).
+-- Materials: reps upload drafts (verified=false), only admins publish (verified=true).
 create table if not exists public.materials (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references public.courses(id) on delete cascade,
   type material_type not null,
   title text not null,
   session text,
+  semester text check (semester is null or semester in ('1st', '2nd')),
+  topic text,
+  review_status text not null default 'draft'
+    check (review_status in ('draft', 'pending_review', 'verified', 'rejected')),
   file_path text not null, -- Supabase Storage object path in private bucket `materials`
   file_size_bytes bigint,
   verified boolean not null default false,
   verified_by uuid references public.profiles(id),
   verified_at timestamptz,
+  reviewed_by uuid references public.profiles(id),
+  reviewed_at timestamptz,
+  submitted_at timestamptz,
   rejection_note text,
   uploaded_by uuid references public.profiles(id),
   created_at timestamptz not null default now()
@@ -158,7 +165,7 @@ create policy "admin manage departments" on public.departments for all using (pu
 drop policy if exists "admin manage courses" on public.courses;
 create policy "admin manage courses" on public.courses for all using (public.is_admin()) with check (public.is_admin());
 
--- Profiles: user reads/updates own profile (never own role); admins manage roles
+-- Profiles: user reads/updates own profile (never own role), admins manage roles
 drop policy if exists "read own profile" on public.profiles;
 create policy "read own profile" on public.profiles for select using (auth.uid() = id or public.is_admin());
 drop policy if exists "update own profile" on public.profiles;
@@ -170,7 +177,7 @@ create policy "admin manage profiles" on public.profiles for update
   using (public.is_admin())
   with check (public.is_admin());
 
--- Materials: public sees only verified; reps see and manage only their own unverified drafts;
+-- Materials: public sees only verified, reps see and manage only their own unverified drafts;
 -- admins can review, verify, reject, and delete any material.
 drop policy if exists "read materials" on public.materials;
 create policy "read materials" on public.materials for select
@@ -194,7 +201,7 @@ drop policy if exists "delete own drafts or admin" on public.materials;
 create policy "delete own drafts or admin" on public.materials for delete
   using (public.is_admin() or (uploaded_by = auth.uid() and verified = false));
 
--- CBT questions: students see verified questions only; reps draft; admins verify.
+-- CBT questions: students see verified questions only, reps draft, admins verify.
 drop policy if exists "public read cbt questions" on public.cbt_questions;
 create policy "public read cbt questions" on public.cbt_questions for select
   using (verified or uploaded_by = auth.uid() or public.is_admin());
@@ -233,9 +240,15 @@ on conflict (id) do update set
 drop policy if exists "rep admin read own files" on storage.objects;
 create policy "rep admin read own files" on storage.objects for select
   using (bucket_id = 'materials' and (public.is_admin() or (storage.foldername(name))[1] = auth.uid()::text));
-drop policy if exists "rep admin upload own folder" on storage.objects for insert
+
+drop policy if exists "rep admin upload own folder" on storage.objects;
+create policy "rep admin upload own folder" on storage.objects for insert
   with check (bucket_id = 'materials' and public.is_rep_or_admin() and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists "rep admin update own folder" on storage.objects for update
+
+drop policy if exists "rep admin update own folder" on storage.objects;
+create policy "rep admin update own folder" on storage.objects for update
   using (bucket_id = 'materials' and (public.is_admin() or ((storage.foldername(name))[1] = auth.uid()::text and public.is_rep_or_admin())));
-drop policy if exists "rep admin delete own folder" on storage.objects for delete
+
+drop policy if exists "rep admin delete own folder" on storage.objects;
+create policy "rep admin delete own folder" on storage.objects for delete
   using (bucket_id = 'materials' and (public.is_admin() or ((storage.foldername(name))[1] = auth.uid()::text and public.is_rep_or_admin())));

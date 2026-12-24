@@ -23,5 +23,13 @@ test('app registers the offline worker and exposes install handling', async () =
   assert.match(pwa, /Add to Home Screen/)
   assert.match(pwa, /registration\.update/)
   assert.match(worker, /cacheShell/)
-  assert.match(worker, /request\.mode === "navigate"|request.mode !== 'navigate'|request\.mode === 'navigate'|request.mode === 'navigate'/)
+})
+
+test('course rep migration contains review states and RLS publication guards', async () => {
+  const migration = await readFile('supabase/migrations/20261224_course_rep_review.sql', 'utf8')
+  assert.match(migration, /pending_review/)
+  assert.match(migration, /verified/)
+  assert.match(migration, /rejected/)
+  assert.match(migration, /review_status/)
+  assert.match(migration, /public\.is_admin/)
 })

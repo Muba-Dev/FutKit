@@ -6,13 +6,14 @@ import { SelectField as Select } from '@/components/ui/select-field'
 import { catalog, saveLocal, stored } from '@/lib/demo-data'
 import { card, field, primary, quiet } from '@/lib/ui-styles'
 
-type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Pending Review'|'Verified';kind:'PDF'|'CBT';topic?:string;fileName?:string;bytes?:number;question?:string;answer?:string}
+type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Pending Review'|'Rejected'|'Verified';kind:'PDF'|'CBT';topic?:string;fileName?:string;bytes?:number;question?:string;answer?:string}
 
 export function CourseRepDrafts() {
   const [drafts,setDrafts]=useState<RepDraft[]>(()=>stored('rep-drafts',[]))
   const [code,setCode]=useState('')
   const [session,setSession]=useState('')
   const [semester,setSemester]=useState('')
+  const [topic,setTopic]=useState('')
   const [title,setTitle]=useState('')
   const [kind,setKind]=useState<'PDF'|'CBT'>('PDF')
   const [status,setStatus]=useState<RepDraft['status']>('Draft')
@@ -43,10 +44,10 @@ export function CourseRepDrafts() {
       } catch {return fail('The PDF could not be read. Select it again.')}
       finally {setBusy(false)}
     }
-    const next:RepDraft[]=[{id:crypto.randomUUID(),title:title.trim(),course:course.code,session:session.trim(),semester,status,kind,...attachment,...(kind==='CBT'?{question:question.trim(),answer:answer.trim()}: {})},...drafts]
+    const next:RepDraft[]=[{id:crypto.randomUUID(),title:title.trim(),course:course.code,session:session.trim(),semester,status,topic:topic.trim(),kind,...attachment,...(kind==='CBT'?{question:question.trim(),answer:answer.trim()}: {})},...drafts]
     const storageError=saveLocal('rep-drafts',next)
     if(storageError)return fail(storageError)
-    setDrafts(next);setTitle('');setQuestion('');setAnswer('');setFile(null)
+    setDrafts(next);setTitle('');setTopic('');setQuestion('');setAnswer('');setFile(null)
     if(fileInput.current)fileInput.current.value=''
     setMessage('Draft saved in this browser. Nothing was uploaded or verified.')
   }
@@ -59,6 +60,7 @@ export function CourseRepDrafts() {
         <Select label="Semester" value={semester} items={['','1st','2nd']} change={setSemester}/>
         <Select label="Review state" value={status} items={['Draft','Pending Review']} change={value=>setStatus(value as RepDraft['status'])}/>
       </div>
+      <label className="grid gap-1.5 text-sm font-bold">Topic tag<input className={field} value={topic} placeholder="e.g. Limits" maxLength={80} onChange={e=>setTopic(e.target.value)}/></label>
       <label className="grid gap-1.5 text-sm font-bold">Resource title<input className={field} value={title} maxLength={100} onChange={e=>setTitle(e.target.value)}/></label>
       <Select label="Resource type" value={kind} items={['PDF','CBT']} change={value=>setKind(value as RepDraft['kind'])}/>
       {kind==='PDF'?<label className="grid min-h-24 cursor-pointer place-items-center gap-1 break-all rounded-xl border border-dashed border-muted bg-soft p-3 text-center text-sm font-bold focus-within:outline" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();setFile(e.dataTransfer.files[0]??null)}}><Icon name="upload"/>{file?.name??'Drop or select one PDF (up to 10 MB)'}<input ref={fileInput} type="file" accept=".pdf,application/pdf" className="sr-only" onChange={e=>setFile(e.target.files?.[0]??null)}/></label>:<>
@@ -69,7 +71,7 @@ export function CourseRepDrafts() {
       {error&&<p role="alert" className="rounded-xl bg-error p-3 text-sm font-bold text-error-ink">{error}</p>}{message&&<p role="status" className={quiet}>{message}</p>}
     </form>
     <div className="grid content-start gap-3">
-      <section className={card}><h2 className="font-extrabold">Local drafts</h2><p className={`mt-1 ${quiet}`}>PDF drafts retain file details only; the file itself is not stored or uploaded.</p>{drafts.length? <ul className="mt-2 divide-y divide-line">{drafts.map(item=><li key={item.id} className="grid justify-items-start gap-1 py-3 text-sm"><Badge tone="gold">Unverified · {item.status}</Badge><strong className="break-all">{item.title}</strong><span className={quiet}>{item.course} · {item.session} · {item.semester} semester · {item.kind}</span>{item.fileName&&<span className={`break-all ${quiet}`}>{item.fileName} · {Math.ceil((item.bytes??0)/1024)} KB</span>}{item.question&&<details><summary className="min-h-11 cursor-pointer py-2 font-bold">View question draft</summary><p>{item.question}</p><p className={quiet}>Correct answer: {item.answer}</p></details>}</li>)}</ul>:<p className={`mt-2 ${quiet}`}>No local drafts yet.</p>}</section>
+      <section className={card}><h2 className="font-extrabold">Local drafts</h2><p className={`mt-1 ${quiet}`}>PDF drafts retain file details only; the file itself is not stored or uploaded.</p>{drafts.length? <ul className="mt-2 divide-y divide-line">{drafts.map(item=><li key={item.id} className="grid justify-items-start gap-1 py-3 text-sm"><Badge tone={item.status==='Verified'?'green':item.status==='Rejected'?'red':'gold'}>{item.status}</Badge><strong className="break-all">{item.title}</strong><span className={quiet}>{item.course} · {item.session} · {item.semester} semester · {item.topic||'No topic'} · {item.kind}</span>{item.fileName&&<span className={`break-all ${quiet}`}>{item.fileName} · {Math.ceil((item.bytes??0)/1024)} KB</span>}{item.question&&<details><summary className="min-h-11 cursor-pointer py-2 font-bold">View question draft</summary><p>{item.question}</p><p className={quiet}>Correct answer: {item.answer}</p></details>}</li>)}</ul>:<p className={`mt-2 ${quiet}`}>No local drafts yet.</p>}</section>
       <section className={card}><h2 className="font-extrabold">Catalog examples</h2><div className="mt-2 flex flex-wrap items-center gap-2"><Badge>Sample content</Badge><span className={quiet}>MTH101 · Limits and continuity</span></div></section>
       <section className={card}><h2 className="font-extrabold">Verified uploads</h2><p className={`mt-1 ${quiet}`}>None. This version cannot verify or publish materials.</p></section>
     </div>

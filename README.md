@@ -33,6 +33,10 @@ FutKit is a student-first academic platform for FUTMINNA: personalized course hu
 
 3. In Supabase SQL Editor, run:
    - `supabase/schema.sql`
+   - `supabase/migrations/20261224_course_rep_review.sql`
+
+4. In Supabase Auth, create rep/admin users and set their `public.profiles.role`
+   value to `rep` or `admin`. Students default to `student`.
 
 4. Start dev server:
    ```bash
