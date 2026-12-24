@@ -1,21 +1,33 @@
 "use client";
 import { field } from '@/lib/ui-styles'
-import type { GpaPrior, GpaSummary } from '@/lib/gpa'
+import {
+  HANDBOOK_DISCLAIMER,
+  RETAKE_POLICY_OPTIONS,
+  type GpaPrior,
+  type GpaSummary,
+  type RetakePolicyMode,
+} from '@/lib/gpa'
 
 export function GpaPriorPanel({
   open,
   onToggle,
   prior,
   onChange,
+  retakePolicy,
+  onRetakePolicyChange,
   summary,
 }: {
   open: boolean
   onToggle: () => void
   prior: GpaPrior
   onChange: (patch: Partial<GpaPrior>) => void
+  retakePolicy: RetakePolicyMode
+  onRetakePolicyChange: (mode: RetakePolicyMode) => void
   summary: GpaSummary
 }) {
   const hasPrior = summary.priorUnits > 0
+  const activeOption = RETAKE_POLICY_OPTIONS.find(o => o.mode === retakePolicy)
+
   return (
     <section className="rounded-2xl border border-line bg-paper p-3 shadow-[0_2px_4px_#0f172a05] sm:p-4">
       <button
@@ -62,6 +74,31 @@ export function GpaPriorPanel({
               Enter both a valid prior CGPA (0.00–5.00) and whole prior units to include them in your CGPA.
             </p>
           )}
+
+          <div className="grid gap-1.5 border-t border-line pt-2.5 @min-[480px]:col-span-2">
+            <p className="text-xs font-extrabold">Carryover / retake handling</p>
+            <div role="radiogroup" aria-label="Carryover and retake handling" className="grid gap-1.5 @min-[480px]:grid-cols-2">
+              {RETAKE_POLICY_OPTIONS.map(option => (
+                <label key={option.mode} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-[11px] ${retakePolicy === option.mode ? 'border-brand bg-soft/70' : 'border-line'}`}>
+                  <input
+                    type="radio"
+                    name="retake-policy"
+                    value={option.mode}
+                    checked={retakePolicy === option.mode}
+                    onChange={() => onRetakePolicyChange(option.mode)}
+                    className="mt-0.5 accent-[var(--color-brand-active)]"
+                  />
+                  <span>
+                    <span className="block font-bold text-ink">{option.label}</span>
+                    <span className="block text-muted">{option.hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted">
+              {activeOption?.hint} {HANDBOOK_DISCLAIMER}.
+            </p>
+          </div>
         </div>
       )}
     </section>

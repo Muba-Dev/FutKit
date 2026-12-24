@@ -107,6 +107,10 @@ export function useGpaCalculator(scope: GpaScope) {
     setState(prev => ({ ...prev, target: { ...prev.target, ...patch } }));
   }, []);
 
+  const updateRetakePolicy = useCallback((retakePolicy: RetakePolicyMode) => {
+    setState(prev => ({ ...prev, retakePolicy }));
+  }, []);
+
   const reset = useCallback(() => {
     removeKeys(scope);
     setState(defaultGpaState());
@@ -187,6 +191,7 @@ export function useGpaCalculator(scope: GpaScope) {
     removeCourse,
     updatePrior,
     updateTarget,
+    updateRetakePolicy,
     reset,
     saveToHub,
     copySummary,

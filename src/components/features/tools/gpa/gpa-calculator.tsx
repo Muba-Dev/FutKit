@@ -43,6 +43,8 @@ export function GpaCalculator({ calc }: { calc: GpaCalculator }) {
             onToggle={() => setPriorOpen(value => !value)}
             prior={state.prior}
             onChange={calc.updatePrior}
+            retakePolicy={state.retakePolicy}
+            onRetakePolicyChange={calc.updateRetakePolicy}
             summary={summary}
           />
         </div>

@@ -1,4 +1,4 @@
-import type { CgpaClassification, CgpaTone, GpaSummary } from '@/lib/gpa'
+import { HANDBOOK_DISCLAIMER, type CgpaClassification, type CgpaTone, type GpaSummary } from '@/lib/gpa'
 
 const toneClasses: Record<CgpaTone, string> = {
   emerald: 'bg-success text-success-ink ring-1 ring-inset ring-emerald/40',
@@ -46,6 +46,7 @@ export function GpaSummaryStrip({ summary }: { summary: GpaSummary }) {
           Includes {(summary.priorPoints / summary.priorUnits).toFixed(2)} CGPA from {summary.priorUnits} prior units.
         </p>
       )}
+      <p className="mt-1.5 text-[11px] text-muted">Classification bands are {HANDBOOK_DISCLAIMER.toLowerCase()}.</p>
     </section>
   )
 }

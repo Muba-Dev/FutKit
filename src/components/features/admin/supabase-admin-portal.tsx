@@ -1,0 +1,194 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Icon } from "@/components/icons";
+import { FutKitBadge } from "@/components/ui/futkit-badge";
+import { btn, card, field, primary, quiet } from "@/lib/ui-styles";
+import {
+  listCourses,
+  listMaterials,
+  removeMaterial,
+  reviewMaterial,
+  uploadMaterial,
+  type DbCourse,
+  type DbMaterial,
+} from "@/lib/supabase/queries";
+import type { AuthState } from "@/hooks/use-auth";
+
+export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
+  const { client, userId, profile } = auth;
+  const isAdmin = profile?.role === "admin";
+  const [courses, setCourses] = useState<DbCourse[]>([]);
+  const [materials, setMaterials] = useState<DbMaterial[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
+
+  const [courseId, setCourseId] = useState("");
+  const [type, setType] = useState<DbMaterial["type"]>("past_question");
+  const [title, setTitle] = useState("");
+  const [session, setSession] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+
+  const load = useCallback(async () => {
+    if (!client) return;
+    setLoading(true);
+    try {
+      const [courseList, materialList] = await Promise.all([
+        listCourses(client),
+        isAdmin ? listMaterials(client) : listMaterials(client, { verified: false }),
+      ]);
+      setCourses(courseList);
+      setMaterials(materialList);
+      setCourseId(current => current || courseList[0]?.id || "");
+      setError("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load materials.");
+    }
+    setLoading(false);
+  }, [client, isAdmin]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const drafts = materials.filter(m => !m.verified && (isAdmin || m.uploaded_by === userId));
+  const published = materials.filter(m => m.verified);
+
+  async function handleUpload(event: React.FormEvent) {
+    event.preventDefault();
+    if (!client || !userId || !file) return;
+    setBusy("upload");
+    setError("");
+    setNotice("");
+    try {
+      const created = await uploadMaterial(client, {
+        userId,
+        courseId,
+        type,
+        title: title.trim() || file.name.replace(/\.[^.]+$/, ""),
+        session,
+        file,
+      });
+      setMaterials(prev => [created, ...prev]);
+      setTitle("");
+      setSession("");
+      setFile(null);
+      const input = document.getElementById("futkit-material-file") as HTMLInputElement | null;
+      if (input) input.value = "";
+      setNotice("Draft uploaded. It will be visible to students once an admin verifies it.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload failed.");
+    }
+    setBusy("");
+  }
+
+  async function handleReview(material: DbMaterial, verified: boolean) {
+    if (!client) return;
+    setBusy(material.id);
+    setError("");
+    try {
+      await reviewMaterial(client, material.id, { verified });
+      setMaterials(prev => prev.map(m => m.id === material.id ? { ...m, verified } : m));
+      setNotice(verified ? "Material verified and published to students." : "Material returned to draft.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not update material.");
+    }
+    setBusy("");
+  }
+
+  async function handleDelete(material: DbMaterial) {
+    if (!client) return;
+    setBusy(material.id);
+    setError("");
+    try {
+      await removeMaterial(client, material.id);
+      setMaterials(prev => prev.filter(m => m.id !== material.id));
+      setNotice("Material deleted.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not delete material.");
+    }
+    setBusy("");
+  }
+
+  return (
+    <div className="grid gap-3 @min-[900px]:grid-cols-[1fr_1.2fr] @min-[900px]:gap-4">
+      <article className={card}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold">Upload study material</h2>
+          <FutKitBadge tone="gold">Draft until verified</FutKitBadge>
+        </div>
+        <form onSubmit={e => void handleUpload(e)} className="grid gap-2.5">
+          <label className="grid gap-1 text-sm font-bold">
+            Course
+            <select className={field} value={courseId} onChange={e => setCourseId(e.target.value)} required>
+              {courses.length === 0 && <option value="">Add courses in Supabase first</option>}
+              {courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title} ({c.level})</option>)}
+            </select>
+          </label>
+          <div className="grid gap-2.5 @min-[440px]:grid-cols-2">
+            <label className="grid gap-1 text-sm font-bold">
+              Material type
+              <select className={field} value={type} onChange={e => setType(e.target.value as DbMaterial["type"])}>
+                <option value="note">Reading note</option>
+                <option value="past_question">Past question</option>
+                <option value="revision">Revision sheet</option>
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm font-bold">
+              Session / year
+              <input className={field} placeholder="e.g. 2023/2024" value={session} onChange={e => setSession(e.target.value)} />
+            </label>
+          </div>
+          <label className="grid gap-1 text-sm font-bold">
+            Title
+            <input className={field} placeholder="e.g. MTH101 2023 Past Question" value={title} onChange={e => setTitle(e.target.value)} />
+          </label>
+          <label className="grid gap-1 text-sm font-bold">
+            PDF or document (max 25 MB)
+            <input
+              id="futkit-material-file"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.docx,application/pdf"
+              required
+              className={`${field} py-2 text-xs`}
+              onChange={e => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+          <button type="submit" disabled={!client || !userId || !courseId || !file || !!busy} className={`${primary} w-full`}>
+            <Icon name="upload" size={16} /> {busy === "upload" ? "Uploading…" : "Upload draft"}
+          </button>
+        </form>
+        <p className={`mt-2 text-[11px] ${quiet}`}>Files go to a private Supabase Storage bucket. Only verified materials get signed download links for students.</p>
+      </article>
+
+      <article className={card}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold">{isAdmin ? "Review queue" : "My drafts"}</h2>
+          <FutKitBadge tone={drafts.length ? "gold" : "neutral"}>{drafts.length} pending</FutKitBadge>
+        </div>
+        {error && <p role="alert" className="mb-2 rounded-lg bg-error p-2.5 text-xs font-bold text-error-ink">{error}</p>}
+        {notice && <p role="status" className="mb-2 rounded-lg bg-success p-2.5 text-xs font-bold text-success-ink">{notice}</p>}
+        {loading ? <p className={quiet}>Loading…</p> : drafts.length === 0 ? <p className={quiet}>No pending drafts.</p> : (
+          <div className="grid gap-2">
+            {drafts.map(m => (
+              <div key={m.id} className="rounded-xl border border-line bg-soft/40 p-2.5">
+                <p className="text-sm font-extrabold">{m.title}</p>
+                <p className="text-xs text-muted">{m.courses?.code ?? "Course"} · {m.type.replace("_", " ")} · {m.session ?? "No session"}</p>
+                {m.rejection_note && <p className="mt-1 text-xs text-error-ink">Note: {m.rejection_note}</p>}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {isAdmin && <button className={`${primary} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, true)}>Verify &amp; publish</button>}
+                  {isAdmin && <button className={`${btn} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, false)}>Unpublish</button>}
+                  <a className={`${btn} min-h-9 px-3 text-xs`} href={`/api/materials/${m.id}/download`}>Preview</a>
+                  <button className={`${btn} min-h-9 px-3 text-xs text-error-ink`} disabled={!!busy} onClick={() => void handleDelete(m)}>Delete</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {isAdmin && published.length > 0 && (
+          <p className="mt-3 text-xs text-muted">{published.length} verified materials published to students.</p>
+        )}
+      </article>
+    </div>
+  );
+}

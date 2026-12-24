@@ -3,16 +3,21 @@
 import {
   DEGREE_CLASSIFICATION_BANDS,
   GRADE_POINTS,
+  GRADE_SCORE_RANGES,
+  GPA_GRADES,
   HANDBOOK_DISCLAIMER,
   MAX_GPA,
   RETAKE_POLICY,
+  RETAKE_POLICY_OPTIONS,
+  gradeFromScore,
   type ClassificationTone,
   type GpaGrade,
   type RetakePolicyMode,
-} from '@/config/grading';
+} from '../config/grading.ts';
 
-export { GRADE_POINTS, HANDBOOK_DISCLAIMER, MAX_GPA, type GpaGrade };
-export { GPA_GRADES, GRADE_SCORE_RANGES, gradeFromScore, DEGREE_CLASSIFICATION_BANDS, RETAKE_POLICY, RETAKE_POLICY_OPTIONS } from '@/config/grading';
+export { GRADE_POINTS, HANDBOOK_DISCLAIMER, MAX_GPA, GPA_GRADES };
+export type { GpaGrade, RetakePolicyMode, ClassificationTone };
+export { GRADE_SCORE_RANGES, gradeFromScore, DEGREE_CLASSIFICATION_BANDS, RETAKE_POLICY, RETAKE_POLICY_OPTIONS };
 
 export const MAX_COURSE_UNITS = 30;
 export const MAX_PRIOR_UNITS = 240;
@@ -92,10 +97,10 @@ export function parseNonNegativeNumber(
   const trimmed = raw.trim();
   if (!trimmed) return { value: 0, valid: true, empty: true };
   const n = Number(trimmed);
-  if (!Number.isFinite(n) || n < 0 || (integer && !Number.isInteger(n))) {
+  if (!Number.isFinite(n) || n < 0 || n > max || (integer && !Number.isInteger(n))) {
     return { value: 0, valid: false, empty: false };
   }
-  return { value: Math.min(n, max), valid: true, empty: false };
+  return { value: n, valid: true, empty: false };
 }
 
 export function createCourse(overrides: Partial<GpaCourse> = {}): GpaCourse {
