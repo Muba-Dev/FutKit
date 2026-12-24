@@ -1,5 +1,5 @@
 export type Role = 'student' | 'rep' | 'admin';
-export type Level = '100L' | '200L' | '300L' | '400L' | '500L';
+export type Level = '100L' | '200L' | '300L' | '400L';
 export type Semester = '1st' | '2nd';
 
 export interface School { id: string; code: string; name: string; }

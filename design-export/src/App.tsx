@@ -57,7 +57,7 @@ function StudyArt() {
 }
 const schools = ['SEET','SICT','SIPET','SET','SPS','SLS','SAAT','SSTE','SIT']
 const departments: Record<string,string[]> = { SEET:['Electrical Engineering','Mechanical Engineering'], SICT:['Computer Science','Cyber Security'], SIPET:['Chemical Engineering','Agricultural Engineering'], SET:['Architecture','Estate Management'], SPS:['Mathematics','Physics'], SLS:['Biochemistry','Microbiology'], SAAT:['Agriculture','Food Science'], SSTE:['Science Education','Technology Education'], SIT:['Information Technology','Library and Information Technology'] }
-const levels = ['100L','200L','300L','400L','500L']
+const levels = ['100L','200L','300L','400L']
 const catalog = [
   {code:'MTH101', title:'Elementary Mathematics I', units:3, level:'100L', semester:'1st', school:'All', cbt:true},
   {code:'COS101', title:'Introduction to Computer Science', units:3, level:'100L', semester:'1st', school:'SICT', cbt:false},

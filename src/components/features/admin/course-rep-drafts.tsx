@@ -1,37 +1,11 @@
 "use client";
 import { useRef, useState } from 'react'
 import { Icon } from '@/components/icons'
+import { FutKitBadge as Badge } from '@/components/ui/futkit-badge'
+import { SelectField as Select } from '@/components/ui/select-field'
+import { catalog, saveLocal, stored } from '@/lib/demo-data'
+import { card, field, primary, quiet } from '@/lib/ui-styles'
 
-const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-3.5 text-sm font-bold hover:bg-soft'
-const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-active px-4 text-sm font-bold text-white hover:bg-[#352d6b] [[data-theme=dark]_&]:text-brand [[data-theme=dark]_&]:hover:bg-indigo-200'
-const field = 'min-h-11 w-full min-w-0 rounded-lg border border-line bg-paper px-3 text-sm text-ink'
-const card = 'rounded-2xl border border-line bg-paper p-4 shadow-[0_2px_4px_#0f172a05] sm:p-5'
-const quiet = 'text-sm text-muted'
-const tag = 'inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-extrabold'
-function Badge({children,tone='neutral'}:{children:React.ReactNode;tone?:'neutral'|'green'|'gold'|'red'}) {
-  return <span className={`${tag} ${tone==='green'?'bg-success text-success-ink ring-1 ring-inset ring-emerald/40':tone==='gold'?'bg-warm text-warm-ink ring-1 ring-inset ring-gold/45':tone==='red'?'bg-error text-error-ink':''}`}>{children}</span>
-}
-function Select({label,value,items,change}:{label:string;value:string;items:string[];change:(s:string)=>void}) {
-  return <label className="grid gap-1.5 text-sm font-semibold">{label}<select className={field} value={value} onChange={e=>change(e.target.value)}>{items.map(i=><option key={i}>{i}</option>)}</select></label>
-}
-const catalog = [
-  {code:'MTH101', title:'Elementary Mathematics I', units:3, level:'100L', semester:'1st', school:'All', cbt:true},
-  {code:'COS101', title:'Introduction to Computer Science', units:3, level:'100L', semester:'1st', school:'SICT', cbt:false},
-  {code:'CHM101', title:'General Chemistry I', units:3, level:'100L', semester:'1st', school:'SPS', cbt:false},
-  {code:'PHY102', title:'General Physics II', units:2, level:'100L', semester:'2nd', school:'All', cbt:false},
-  {code:'CSC201', title:'Computer Programming I', units:3, level:'200L', semester:'1st', school:'SICT', cbt:false},
-]
-function stored<T,>(key:string,fallback:T):T {
-  try { const value=localStorage.getItem(`futkit:${key}`); return value===null?fallback:JSON.parse(value) } catch { return fallback }
-}
-function saveLocal(key:string,value:unknown) {
-  try {localStorage.setItem(`futkit:${key}`,JSON.stringify(value));return ''}
-  catch(error) {
-    return error instanceof DOMException && (error.name==='QuotaExceededError'||error.name==='NS_ERROR_DOM_QUOTA_REACHED')
-      ? 'Browser storage is full. Remove saved items or free up browser storage, then try again.'
-      : 'Browser storage is unavailable. Allow site storage in your browser and try again.'
-  }
-}
 type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Ready for review';kind:'PDF'|'CBT';fileName?:string;bytes?:number;question?:string;answer?:string}
 
 export function CourseRepDrafts() {

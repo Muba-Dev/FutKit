@@ -26,6 +26,10 @@ export default {
         "success-ink": "var(--color-success-ink)",
         error: "var(--color-error)",
         "error-ink": "var(--color-error-ink)",
+        "class-indigo": "var(--color-class-indigo)",
+        "class-indigo-ink": "var(--color-class-indigo-ink)",
+        "class-slate": "var(--color-class-slate)",
+        "class-slate-ink": "var(--color-class-slate-ink)",
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

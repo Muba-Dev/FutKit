@@ -1,7 +1,7 @@
 export type Course = {
   code: string;
   title: string;
-  level: "100L" | "200L" | "300L" | "400L" | "500L";
+  level: "100L" | "200L" | "300L" | "400L";
   semester: "1st" | "2nd";
   school: string;
   units: number;
@@ -25,7 +25,7 @@ export const COURSES: Course[] = [
   { code: "MAT301", title: "Abstract Algebra", level: "300L", semester: "1st", school: "SPS", units: 3, materials: 6, pqs: 4, hasCbt: false },
 ];
 
-export const LEVELS = ["100L", "200L", "300L", "400L", "500L"] as const;
+export const LEVELS = ["100L", "200L", "300L", "400L"] as const;
 export const SEMESTERS = ["1st", "2nd"] as const;
 
 export function getCourse(code: string) {

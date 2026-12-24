@@ -21,6 +21,10 @@
   --color-success-ink: #065f46;
   --color-error: #ffe4e6;
   --color-error-ink: #9f1239;
+  --color-class-indigo: #e0e7ff;
+  --color-class-indigo-ink: #3730a3;
+  --color-class-slate: #f1f5f9;
+  --color-class-slate-ink: #475569;
 }
 
 @layer base {
@@ -44,6 +48,10 @@
     --color-success-ink: #a7f3d0;
     --color-error: #52273a;
     --color-error-ink: #fecdd3;
+    --color-class-indigo: #312e81;
+    --color-class-indigo-ink: #c7d2fe;
+    --color-class-slate: #334155;
+    --color-class-slate-ink: #e2e8f0;
   }
 
   body {

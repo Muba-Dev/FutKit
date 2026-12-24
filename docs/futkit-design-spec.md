@@ -3,7 +3,7 @@
 **Product name (working):** FutKit  
 **Tagline:** Everything you need to study smarter at FUTMINNA.  
 **Platform:** Mobile-first responsive web app + PWA (installable, offline-capable)  
-**Audience:** FUTMINNA students (100L–500L), mostly on Android phones, mixed network quality, many night readers.
+**Audience:** FUTMINNA students (100L–400L), mostly on Android phones, mixed network quality, many night readers.
 
 ## 1. Product Goals
 - Help a student find the right material in **under 5 seconds** (no forced signup).
@@ -35,7 +35,7 @@
 
 ### Flow A — First-time student (0 friction)
 1. **Landing** → sees value prop + big search + "Set My Department & Level".
-2. Selects **School → Department → Level (100L–500L) → Semester** (saved to device).
+2. Selects **School → Department → Level (100L–400L) → Semester** (saved to device).
 3. Lands on **My Hub** personalized to their selection (no account).
 4. Taps a pinned course → **Course Hub** → reads note / opens PQ / starts CBT.
 
@@ -67,12 +67,12 @@
 ```
 [Top bar: FutKit logo | Dark mode | Install App]
 [Hero: "Your FUTMINNA study resources, in one place."]
-[Sub: Notes, solved past questions & CBT practice — built for 100L-500L.]
+[Sub: Notes, solved past questions & CBT practice — built for 100L-400L.]
 [Search bar: 🔍 "Search course code e.g. CHM101, topic, or past question..."]
 [Primary CTA: Personalize my hub] [Secondary: Browse courses]
 [Quick selector card]
   School [SEET ▾]  Department [Computer Science ▾]
-  Level [100L 200L 300L 400L 500L]  Semester [1st 2nd]
+  Level [100L 200L 300L 400L]  Semester [1st 2nd]
   [Start studying →]  (no login required)
 [Trust row: "Built for FUTMINNA • Works offline • Free"]
 [Popular this week: CHM101  MTH101  PHY101  COS101]
@@ -96,7 +96,7 @@
 ### S3. Level & Department Course Directory
 ```
 [Search + filter icon]
-[Filter pills: Level 100L..500L | School dropdown | Semester 1st/2nd | Sort]
+[Filter pills: Level 100L..400L | School dropdown | Semester 1st/2nd | Sort]
 [Chips: SEET SICT SIPET SET SPS SLS SAAT SSTE SIT]
 [Course cards grid/list]
   [MTH101] 3 Units  [CBT] [PQ]
