@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { PwaInstall } from "@/components/pwa-install";
 
 export const metadata: Metadata = {
   title: "FUTKIT · FUTMINNA Student Study Hub",
@@ -13,6 +14,11 @@ export const metadata: Metadata = {
       { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: "/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "FUTKIT",
   },
 };
 
@@ -28,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-canvas text-ink antialiased">
         {children}
+        <PwaInstall />
       </body>
     </html>
   );
