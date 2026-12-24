@@ -25,7 +25,10 @@ export function CbtScreen({
   onGoTo,
   onReview,
   onRetakeFailed,
+  onRetakeMissed,
+  onFixWeakTopic,
   onNewTest,
+  mistakeCount,
 }: {
   stage: 'intro' | 'active' | 'results'
   mode: string
@@ -46,11 +49,14 @@ export function CbtScreen({
   onGoTo: (i: number) => void
   onReview: () => void
   onRetakeFailed: () => void
+  onRetakeMissed: () => void
+  onFixWeakTopic: (topic: string) => void
   onNewTest: () => void
+  mistakeCount: number
 }) {
   if (stage === 'intro') return <>
     <ScreenHeading label="CBT simulator" title="Practice for MTH101" desc="Choose instant feedback or a timed test." />
-    <article className={card}><h3 className="font-extrabold">Elementary Mathematics I</h3><p className={`my-2 ${quiet}`}>3 demo questions · Limits, algebra and sets</p><button className={primary} onClick={onConfigure}>Configure test <Icon name="arrow" size={16} /></button></article>
+    <article className={card}><h3 className="font-extrabold">Elementary Mathematics I</h3><p className={`my-2 ${quiet}`}>Starter questions · Topic-tagged for weak-topic diagnosis</p><div className="flex flex-wrap gap-2"><button className={primary} onClick={onConfigure}>Configure test <Icon name="arrow" size={16} /></button>{mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}</div></article>
   </>
 
   if (stage === 'active') {
@@ -69,7 +75,7 @@ export function CbtScreen({
 
   return <>
     <ScreenHeading label="FUTKIT · CBT results" title={sampleReview ? 'Sample practice review' : 'Your practice review'} desc={sampleReview ? 'This example does not count toward your attempt history.' : 'Use the breakdown to decide what to study next.'} />
-    <div className="grid gap-3 @min-[640px]:grid-cols-2"><article className={card}><FutKitBadge tone={score >= 40 ? 'green' : 'red'}>{score >= 70 ? 'A' : score >= 60 ? 'B' : score >= 50 ? 'C' : score >= 45 ? 'D' : score >= 40 ? 'E' : 'F'} · {score >= 40 ? 'Pass' : 'Needs practice'}</FutKitBadge><p className="my-2 text-5xl font-extrabold tracking-tight">{score}%</p><p className={quiet}>{test.length - missed.length} of {test.length} correct · Sample grading</p><div className="mt-3 flex flex-wrap gap-1.5"><FutKitBadge tone="green">{test.length - missed.length} correct</FutKitBadge><FutKitBadge tone="red">{Object.keys(answers).length - (test.length - missed.length)} incorrect</FutKitBadge><FutKitBadge tone="gold">{test.length - Object.keys(answers).length} unanswered</FutKitBadge></div></article><article className={card}><h3 className="mb-2 font-extrabold">Topic breakdown</h3>{[...new Set(test.map(x => x.topic))].map(t => { const total = test.filter(x => x.topic === t).length; const correct = total - missed.filter(x => x.topic === t).length; return <div className="flex items-center justify-between gap-2 border-b border-line py-2 text-sm last:border-0" key={t}><span>{t}</span><FutKitBadge tone={correct === total ? 'green' : correct === 0 ? 'red' : 'gold'}>{correct}/{total} correct</FutKitBadge></div> })}</article></div>
+    <div className="grid gap-3 @min-[640px]:grid-cols-2"><article className={card}><FutKitBadge tone={score >= 40 ? 'green' : 'red'}>{score >= 70 ? 'A' : score >= 60 ? 'B' : score >= 50 ? 'C' : score >= 45 ? 'D' : score >= 40 ? 'E' : 'F'} · {score >= 40 ? 'Pass' : 'Needs practice'}</FutKitBadge><p className="my-2 text-5xl font-extrabold tracking-tight">{score}%</p><p className={quiet}>{test.length - missed.length} of {test.length} correct · Sample grading</p><div className="mt-3 flex flex-wrap gap-1.5"><FutKitBadge tone="green">{test.length - missed.length} correct</FutKitBadge><FutKitBadge tone="red">{Object.keys(answers).length - (test.length - missed.length)} incorrect</FutKitBadge><FutKitBadge tone="gold">{test.length - Object.keys(answers).length} unanswered</FutKitBadge></div></article><article className={card}><h3 className="mb-2 font-extrabold">Accuracy by topic</h3>{[...new Set(test.map(x => x.topic))].map(t => { const total = test.filter(x => x.topic === t).length; const correct = total - missed.filter(x => x.topic === t).length; const percent = Math.round(correct * 100 / total); return <div className="flex items-center justify-between gap-2 border-b border-line py-2 text-sm last:border-0" key={t}><div><b>{t}</b><p className={quiet}>{percent}% accuracy</p></div><FutKitBadge tone={percent >= 70 ? 'green' : percent >= 40 ? 'gold' : 'red'}>{correct}/{total}</FutKitBadge></div> })}{[...new Set(test.map(x => x.topic))].filter(t => missed.some(x => x.topic === t)).slice(0,1).map(t => <button key={t} className={`${primary} mt-3 w-full`} onClick={() => onFixWeakTopic(t)}>Fix weak topics now · {t}</button>)}</article></div>
     <article className={`${card} mt-3`}><h3 className="font-extrabold">Review wrong answers</h3>{test.map((x, i) => answers[i] === x.answer ? null : <div key={x.topic} className="mt-3 border-t border-line pt-3"><p className="font-bold">{x.prompt}</p><p className={quiet}>Your answer: {x.options[answers[i]] ?? 'Unanswered'} · Correct: {x.options[x.answer]}</p><p className={`mt-1 ${quiet}`}>{x.explain}</p></div>)}{!missed.length && <p className={quiet}>No missed questions. All answers were correct.</p>}<div className="mt-4 flex flex-wrap gap-2">{missed.length > 0 && <button className={primary} onClick={onRetakeFailed}>Retake failed questions</button>}<button className={btn} onClick={onNewTest}>Start a new test</button></div></article>
   </>
 }

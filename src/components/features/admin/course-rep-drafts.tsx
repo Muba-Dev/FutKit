@@ -6,7 +6,7 @@ import { SelectField as Select } from '@/components/ui/select-field'
 import { catalog, saveLocal, stored } from '@/lib/demo-data'
 import { card, field, primary, quiet } from '@/lib/ui-styles'
 
-type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Ready for review';kind:'PDF'|'CBT';fileName?:string;bytes?:number;question?:string;answer?:string}
+type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Pending Review'|'Verified';kind:'PDF'|'CBT';topic?:string;fileName?:string;bytes?:number;question?:string;answer?:string}
 
 export function CourseRepDrafts() {
   const [drafts,setDrafts]=useState<RepDraft[]>(()=>stored('rep-drafts',[]))
@@ -57,7 +57,7 @@ export function CourseRepDrafts() {
         <Select label="Course code" value={code} items={['',...catalog.map(item=>item.code)]} change={value=>{setCode(value);setSemester(catalog.find(item=>item.code===value)?.semester??'')}}/>
         <label className="grid gap-1.5 text-sm font-bold">Academic session<input className={field} value={session} placeholder="2025/2026" maxLength={9} onChange={e=>setSession(e.target.value)}/></label>
         <Select label="Semester" value={semester} items={['','1st','2nd']} change={setSemester}/>
-        <Select label="Draft status" value={status} items={['Draft','Ready for review']} change={value=>setStatus(value as RepDraft['status'])}/>
+        <Select label="Review state" value={status} items={['Draft','Pending Review']} change={value=>setStatus(value as RepDraft['status'])}/>
       </div>
       <label className="grid gap-1.5 text-sm font-bold">Resource title<input className={field} value={title} maxLength={100} onChange={e=>setTitle(e.target.value)}/></label>
       <Select label="Resource type" value={kind} items={['PDF','CBT']} change={value=>setKind(value as RepDraft['kind'])}/>

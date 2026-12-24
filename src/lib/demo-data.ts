@@ -1,8 +1,9 @@
 export type Screen = 'landing' | 'hub' | 'courses' | 'course' | 'cbt' | 'tools' | 'rep'
 export type Profile = { school: string; department: string; level: string; semester: string }
 export type Course = { code: string; title: string; units: number; level: string; semester: string; school: string; cbt: boolean }
-export type Note = { id: string; title: string; week: string; body: string }
-export type Question = { topic: string; prompt: string; options: string[]; answer: number; explain: string }
+export type Note = { id: string; courseCode?: string; topic?: string; title: string; week: string; body: string }
+export type Question = { id?: string; courseCode?: string; topic: string; prompt: string; options: string[]; answer: number; explain: string }
+export type MistakeBankEntry = { question: Question; streak: number }
 export type CbtRun = { items: number[]; idx: number; answers: Record<number, number>; flags: number[]; mode: string; deadline: number; stage: 'active' | 'results' }
 export type CbtSnapshot = { run: CbtRun | null; attempts: number[] }
 
@@ -45,8 +46,8 @@ export const levels = ['100L', '200L', '300L', '400L']
 
 export const catalog: Course[] = [
   { code: 'MTH101', title: 'Elementary Mathematics I', units: 3, level: '100L', semester: '1st', school: 'All', cbt: true },
-  { code: 'COS101', title: 'Introduction to Computer Science', units: 3, level: '100L', semester: '1st', school: 'SICT', cbt: false },
-  { code: 'CHM101', title: 'General Chemistry I', units: 3, level: '100L', semester: '1st', school: 'SPS', cbt: false },
+  { code: 'COS101', title: 'Introduction to Computer Science', units: 3, level: '100L', semester: '1st', school: 'SICT', cbt: true },
+  { code: 'CHM101', title: 'General Chemistry I', units: 3, level: '100L', semester: '1st', school: 'SPS', cbt: true },
   { code: 'PHY102', title: 'General Physics II', units: 2, level: '100L', semester: '2nd', school: 'All', cbt: false },
   { code: 'CSC201', title: 'Computer Programming I', units: 3, level: '200L', semester: '1st', school: 'SICT', cbt: false },
 ]
@@ -64,12 +65,50 @@ export const notes: Note[] = [
     week: 'Week 02 · Revision handout',
     body: 'A set is a collection of distinct objects. The intersection A ∩ B contains only the elements shared by both sets, while the union A ∪ B includes every element from either set.\n\nWorked example: If A = {1, 2, 3} and B = {2, 3, 4}, then A ∩ B = {2, 3} and A ∪ B = {1, 2, 3, 4}.',
   },
+  {
+    id: 'number-systems',
+    courseCode: 'COS101',
+    topic: 'Number Systems',
+    title: 'Number systems and binary conversion',
+    week: 'Week 01 · Starter notes',
+    body: 'A binary number uses base 2. Convert a decimal number by repeatedly dividing by 2 and recording the remainders in reverse order.\n\nWorked example: 13 decimal = 1101 binary because 13 ÷ 2 gives remainders 1, 0, 1, 1, read from bottom to top.',
+  },
+  {
+    id: 'algorithms',
+    courseCode: 'COS101',
+    topic: 'Algorithms',
+    title: 'Algorithms and flow control',
+    week: 'Week 02 · Starter notes',
+    body: 'An algorithm is a finite, ordered sequence of steps that solves a problem. A good algorithm is clear, has input and output, and terminates.\n\nWorked example: To find the larger of two numbers, compare them; if the first is greater, output it, otherwise output the second.',
+  },
+  {
+    id: 'atomic-structure',
+    courseCode: 'CHM101',
+    topic: 'Atomic Structure',
+    title: 'Atomic structure and electron shells',
+    week: 'Week 01 · Starter notes',
+    body: 'The atomic number equals the number of protons. In a neutral atom it also equals the number of electrons.\n\nWorked example: Sodium has atomic number 11, so a neutral sodium atom contains 11 protons and 11 electrons.',
+  },
+  {
+    id: 'stoichiometry',
+    courseCode: 'CHM101',
+    topic: 'Stoichiometry',
+    title: 'Moles and reacting masses',
+    week: 'Week 03 · Starter notes',
+    body: 'A mole contains Avogadro’s number of particles. Mass (g) = amount (mol) × molar mass (g mol⁻¹).\n\nWorked example: 2 mol of CO₂ has a mass of 2 × 44 = 88 g.',
+  },
 ]
 
 export const questions: Question[] = [
-  { topic: 'Limits', prompt: 'Evaluate the following limit.', options: ['2', '3', '4', 'The limit does not exist'], answer: 2, explain: 'Factor x² − 4 as (x − 2)(x + 2). For x ≠ 2, cancel x − 2 and take the limit of x + 2, which is 4.' },
-  { topic: 'Algebra', prompt: 'If 3x − 5 = 10, what is x?', options: ['3', '5', '10', '15'], answer: 1, explain: 'Add 5 to both sides and divide by 3: x = 15 ÷ 3 = 5.' },
-  { topic: 'Sets', prompt: 'Find A ∩ B if A = {1, 2, 3} and B = {2, 3, 4}.', options: ['{1, 4}', '{1, 2, 3, 4}', '{3, 4}', '{2, 3}'], answer: 3, explain: 'The intersection contains only the elements that appear in both sets: 2 and 3.' },
+  { id: 'mth-limits-1', courseCode: 'MTH101', topic: 'Limits', prompt: 'Evaluate the following limit.', options: ['2', '3', '4', 'The limit does not exist'], answer: 2, explain: 'Factor x² − 4 as (x − 2)(x + 2). For x ≠ 2, cancel x − 2 and take the limit of x + 2, which is 4.' },
+  { id: 'mth-algebra-1', courseCode: 'MTH101', topic: 'Algebra', prompt: 'If 3x − 5 = 10, what is x?', options: ['3', '5', '10', '15'], answer: 1, explain: 'Add 5 to both sides and divide by 3: x = 15 ÷ 3 = 5.' },
+  { id: 'mth-sets-1', courseCode: 'MTH101', topic: 'Sets', prompt: 'Find A ∩ B if A = {1, 2, 3} and B = {2, 3, 4}.', options: ['{1, 4}', '{1, 2, 3, 4}', '{3, 4}', '{2, 3}'], answer: 3, explain: 'The intersection contains only the elements that appear in both sets: 2 and 3.' },
+  { id: 'cos-binary-1', courseCode: 'COS101', topic: 'Number Systems', prompt: 'What is the binary representation of decimal 13?', options: ['1011', '1101', '1110', '1001'], answer: 1, explain: 'Repeated division by 2 gives remainders 1, 0, 1, 1; read from bottom to top as 1101.' },
+  { id: 'cos-algorithm-1', courseCode: 'COS101', topic: 'Algorithms', prompt: 'Which property is essential for an algorithm?', options: ['It must use a computer', 'It must terminate', 'It must include a loop', 'It must use variables'], answer: 1, explain: 'An algorithm must be finite and terminate after a definite number of steps.' },
+  { id: 'cos-binary-2', courseCode: 'COS101', topic: 'Number Systems', prompt: 'How many bits are in one nibble?', options: ['2', '4', '8', '16'], answer: 1, explain: 'A nibble is four bits; a byte is eight bits.' },
+  { id: 'chm-electrons-1', courseCode: 'CHM101', topic: 'Atomic Structure', prompt: 'A neutral atom of sodium has atomic number 11. How many electrons does it contain?', options: ['10', '11', '12', '23'], answer: 1, explain: 'In a neutral atom, proton and electron counts are equal, so there are 11 electrons.' },
+  { id: 'chm-mole-1', courseCode: 'CHM101', topic: 'Stoichiometry', prompt: 'What mass is present in 2 mol of carbon dioxide (CO₂, Mr = 44)?', options: ['22 g', '44 g', '88 g', '132 g'], answer: 2, explain: 'Mass = amount × molar mass = 2 × 44 = 88 g.' },
+  { id: 'chm-mole-2', courseCode: 'CHM101', topic: 'Stoichiometry', prompt: 'How many moles are in 36 g of water (H₂O, Mr = 18)?', options: ['0.5 mol', '1 mol', '2 mol', '18 mol'], answer: 2, explain: 'Amount = mass ÷ molar mass = 36 ÷ 18 = 2 mol.' },
 ]
 
 export function noteSize(note: Note) { return `${new TextEncoder().encode(note.body).length} B` }

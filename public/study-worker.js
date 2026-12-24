@@ -1,8 +1,9 @@
 // FUTKIT offline app shell; keep the worker URL stable for installed clients.
 const scope = new URL(self.registration.scope)
-const cacheName = `futkit-shell-v2:${scope.pathname}`
+const cacheName = `futkit-shell-v3:${scope.pathname}`
 const staticAssets = ['futkit.svg','manifest.webmanifest'].map(path => new URL(path, scope).href)
-const isBuildAsset = url => url.origin === scope.origin && url.pathname.startsWith(`${scope.pathname}assets/`)
+const isBuildAsset = url => url.origin === scope.origin &&
+  (url.pathname.startsWith(`${scope.pathname}assets/`) || url.pathname.startsWith('/_next/static/'))
 
 async function cacheShell(response) {
   const html = await response.clone().text()
