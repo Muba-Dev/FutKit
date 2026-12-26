@@ -1,0 +1,327 @@
+{
+  "sourceDir": "C:\\Users\\Mubar\\OneDrive\\Desktop\\Futkit",
+  "adminEmail": "admin@futkitstudy.com",
+  "adminPassword": "FutKit-my4vots6-Admin!",
+  "total": 45,
+  "uploaded": [
+    {
+      "file": "BSG GST111 COMPILED QUESTIONS.pdf",
+      "code": "GST111",
+      "id": "37941a71-2ee4-484a-8f3f-b3d4c75096e6",
+      "size": 6152546
+    },
+    {
+      "file": "BSG MAT102 written Solution to Integration Questions.pdf",
+      "code": "MTH102",
+      "id": "32558ac1-7599-442a-b9da-4f97fe3efced",
+      "size": 4719615,
+      "note": "Normalised MAT102 -> MTH102"
+    },
+    {
+      "file": "BSG MAT121 TEST 1 2019-20.pdf",
+      "code": "MTH121",
+      "id": "1b8efa6f-231d-457a-8a69-8cfe99c2bcc8",
+      "size": 317376,
+      "note": "Normalised MAT121 -> MTH121"
+    },
+    {
+      "file": "BSG MAT121 TEST 1 Solutions 2019-20.pdf",
+      "code": "MTH121",
+      "id": "3e1fe026-8500-4087-ba28-a9cf89f0f490",
+      "size": 4075875,
+      "note": "Normalised MAT121 -> MTH121"
+    },
+    {
+      "file": "BSG MTH121 e-Questions and Answers.pdf",
+      "code": "MTH121",
+      "id": "1a029dd0-9a35-46e3-b7a4-c51b1d5a4273",
+      "size": 1344407
+    },
+    {
+      "file": "BSG PHY101 Compiled Q&A.pdf",
+      "code": "PHY101",
+      "id": "c14df49a-8a34-4a01-a211-31d301e71a7b",
+      "size": 5085523
+    },
+    {
+      "file": "BSG PHY102 Compiled E-test Questions (2019-20)_260613_145721.pdf",
+      "code": "PHY102",
+      "id": "f93fcbc7-9868-46f2-9df0-9846fa69512f",
+      "size": 2920801
+    },
+    {
+      "file": "BSG PHY102 E-Test Questions (2022-23).pdf",
+      "code": "PHY102",
+      "id": "bb9a3990-eca5-4389-982a-bd5a7a77285b",
+      "size": 1591997
+    },
+    {
+      "file": "BSG PHY123 E-test + Likely Questions.pdf",
+      "code": "PHY123",
+      "id": "f6ad4614-015a-4f37-974e-6cf4b3988288",
+      "size": 219502
+    },
+    {
+      "file": "BSG PHY123 TEST 1 2019-20.pdf",
+      "code": "PHY123",
+      "id": "b5105f9f-129e-435d-919b-aa9b609eb04d",
+      "size": 299750
+    },
+    {
+      "file": "BSG STA117 Compiled Questions.pdf",
+      "code": "STA117",
+      "id": "fec16e35-2148-46df-9e46-f63e96c4259a",
+      "size": 5305547
+    },
+    {
+      "file": "COS 101 Possible Exam Questions.pdf",
+      "code": "COS101",
+      "id": "29640309-71dc-46fa-9ec9-9b1236becb91",
+      "size": 74572
+    },
+    {
+      "file": "DESCRIPTIVE STATISTICS STA 111 (PART I).pdf",
+      "code": "STA111",
+      "id": "7f8d4309-5603-4fd9-a7cd-1bf8eba8b28d",
+      "size": 2001829
+    },
+    {
+      "file": "FUTM-IFT_111_Week1_Lecture_Notes.pdf",
+      "code": "GEN100",
+      "id": "34b9cf47-c620-4f80-a37a-f3ed19cc3cfb",
+      "size": 1272463,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "FUTM-IFT_111_Week3_Lecture_Notes.pdf",
+      "code": "GEN100",
+      "id": "4edc437f-fa50-4af7-9d3b-77031d09af38",
+      "size": 885720,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "GST 111 2024.pptx",
+      "code": "GST111",
+      "id": "34cd1f79-3996-4b87-a4cb-20790f61715a",
+      "size": 189735
+    },
+    {
+      "file": "GST110 SURE QUESTION BY MS.pdf",
+      "code": "GST110",
+      "id": "a144651a-87e6-4df6-8326-8f080dd31268",
+      "size": 78631
+    },
+    {
+      "file": "GST_103_Nigerian_Peoples_and_Culture_287_Questions_Answers.docx",
+      "code": "GEN100",
+      "id": "2d4d7d5b-094e-4d00-92e7-46daf7c509b1",
+      "size": 57365,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "IFT ASMT QS.-1 (1).pdf",
+      "code": "IFT111",
+      "id": "be80eac9-62ef-411f-9932-b99acf7cdb35",
+      "size": 534552,
+      "note": "Generic IFT resource; filed under IFT111"
+    },
+    {
+      "file": "IFT PQ answers.pdf",
+      "code": "IFT111",
+      "id": "b932bde7-a889-48be-b5f7-c0df8144cd51",
+      "size": 195116,
+      "note": "Generic IFT resource; filed under IFT111"
+    },
+    {
+      "file": "IFT PQ....pdf",
+      "code": "IFT111",
+      "id": "0b51ffe1-0269-443d-902d-94c1cdaacbe7",
+      "size": 198161,
+      "note": "Generic IFT resource; filed under IFT111"
+    },
+    {
+      "file": "IFT111 Intro to Computer Systems.pdf",
+      "code": "IFT111",
+      "id": "5a17888b-7ca8-46d4-87ff-6ea741721fcb",
+      "size": 9019464
+    },
+    {
+      "file": "JUST DEY READ PHY_107 PQ_2024.pdf",
+      "code": "PHY107",
+      "id": "f6743af8-91d6-47de-8373-ba8064a4c0ad",
+      "size": 455035
+    },
+    {
+      "file": "M2 Unit 1.pdf",
+      "code": "GEN100",
+      "id": "842ca89d-4a86-4062-ae37-6083460038d1",
+      "size": 558880,
+      "note": "Ambiguous module code (M2-M5); needs review"
+    },
+    {
+      "file": "M3 Unit 1.pdf",
+      "code": "GEN100",
+      "id": "bf8ffb1a-d612-4469-948c-1fd62495ce04",
+      "size": 1076697,
+      "note": "Ambiguous module code (M2-M5); needs review"
+    },
+    {
+      "file": "M4 Unit 1.pdf",
+      "code": "GEN100",
+      "id": "c99990f6-c545-44be-92f0-9b576824be03",
+      "size": 2209870,
+      "note": "Ambiguous module code (M2-M5); needs review"
+    },
+    {
+      "file": "M5 unit 1-3.pdf",
+      "code": "GEN100",
+      "id": "1bb3fbb0-573d-4b21-b54a-370250cdf10c",
+      "size": 898104,
+      "note": "Ambiguous module code (M2-M5); needs review"
+    },
+    {
+      "file": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf",
+      "code": "MTH101",
+      "id": "30d607d5-61d8-4221-b26b-4e9e3e6e3a41",
+      "size": 1469215,
+      "note": "Normalised MAT101 -> MTH101"
+    },
+    {
+      "file": "MAT 121 PAST QUESTIONS AND ANSWER.pdf",
+      "code": "MTH121",
+      "id": "240ead9d-0c28-4cb8-9dbe-b10a0d5ca2dc",
+      "size": 40096,
+      "note": "Normalised MAT121 -> MTH121"
+    },
+    {
+      "file": "PHY 101 LEGIT PQ COMPILED BY TEAM KEH AND DIVINE 2025_2026.pdf",
+      "code": "PHY101",
+      "id": "26d92f8d-f08b-4634-aa0b-48456a4fc0b9",
+      "size": 693188
+    },
+    {
+      "file": "PHY 107_108.pdf",
+      "code": "PHY107",
+      "id": "c62cee8e-a61e-4363-ac7d-ba37197f9ce1",
+      "size": 667172,
+      "note": "Contains PHY107 and PHY108; filed under PHY107"
+    },
+    {
+      "file": "PHY101 handout complete.pdf",
+      "code": "PHY101",
+      "id": "5519c2e6-525e-47fb-8653-f04d88329b1d",
+      "size": 5143620
+    },
+    {
+      "file": "PHY101 Module 1.pdf",
+      "code": "PHY101",
+      "id": "31721dfc-9b5c-4aca-8f8c-659dd12e30ae",
+      "size": 336345
+    },
+    {
+      "file": "PHY101_Module 2.pdf",
+      "code": "GEN100",
+      "id": "78f3782c-c17d-4f9f-9e67-ba0f8af65507",
+      "size": 463043,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "PHY101_MODULE 3.pdf",
+      "code": "GEN100",
+      "id": "d56d76c1-dc80-488b-b2f3-53022facd851",
+      "size": 788800,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "PHY101_MODULE 4.pdf",
+      "code": "GEN100",
+      "id": "9fbd7810-a034-4f6a-8d88-d3da8fc2c935",
+      "size": 1009758,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "PHY101_Module 5.pdf",
+      "code": "GEN100",
+      "id": "2028739a-f851-4cef-ad01-c914cf8942bb",
+      "size": 886629,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "PHY107 EXAM QUESTION (Compiled by Skillful).pdf",
+      "code": "PHY107",
+      "id": "3ae7514c-275a-47d9-b153-07cb68b769b8",
+      "size": 8560
+    },
+    {
+      "file": "PHY107_Only_Ticked_Answers.pdf",
+      "code": "GEN100",
+      "id": "841bd6fb-4093-422d-b247-b3e06b8229af",
+      "size": 13328,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "Phy108 Past Q&A by Comr. SOLUTION.pdf",
+      "code": "PHY108",
+      "id": "916dcd12-4757-4c6b-9c95-7c69000a2f3c",
+      "size": 487142
+    },
+    {
+      "file": "PHY123_General_Physics_II_Past_Questions_Solutions_Answers.docx",
+      "code": "GEN100",
+      "id": "012a67e2-e38b-49c1-b135-bc803e3bb886",
+      "size": 43613,
+      "note": "Uncategorised; needs review"
+    },
+    {
+      "file": "SICT_100L_Timetable_2026_2027_v2.docx",
+      "code": "SICT100",
+      "id": "13b38d69-e189-45fe-b348-46db0cc25cd8",
+      "size": 18090,
+      "note": "Timetable / general SICT 100L resource"
+    },
+    {
+      "file": "STA 117 BY TEAM CLEVER- B.pdf",
+      "code": "STA117",
+      "id": "2b3750b9-c335-4334-9eef-1a881028ecf8",
+      "size": 340708
+    },
+    {
+      "file": "STA111 Descriptive Statistics.docx",
+      "code": "STA111",
+      "id": "b1303843-ccc1-43e8-846e-221555e1aaae",
+      "size": 480332
+    },
+    {
+      "file": "TEAM KEH AND DIVINE PHY 108 PAST QUESTIONS.pdf",
+      "code": "PHY108",
+      "id": "35bddff4-3a56-4859-aee6-0d5b255fa3a1",
+      "size": 341289
+    }
+  ],
+  "failed": [],
+  "notes": [
+    "BSG MAT102 written Solution to Integration Questions.pdf: Normalised MAT102 -> MTH102",
+    "BSG MAT121 TEST 1 2019-20.pdf: Normalised MAT121 -> MTH121",
+    "BSG MAT121 TEST 1 Solutions 2019-20.pdf: Normalised MAT121 -> MTH121",
+    "FUTM-IFT_111_Week1_Lecture_Notes.pdf: Uncategorised; needs review",
+    "FUTM-IFT_111_Week3_Lecture_Notes.pdf: Uncategorised; needs review",
+    "GST_103_Nigerian_Peoples_and_Culture_287_Questions_Answers.docx: Uncategorised; needs review",
+    "IFT ASMT QS.-1 (1).pdf: Generic IFT resource; filed under IFT111",
+    "IFT PQ answers.pdf: Generic IFT resource; filed under IFT111",
+    "IFT PQ....pdf: Generic IFT resource; filed under IFT111",
+    "M2 Unit 1.pdf: Ambiguous module code (M2-M5); needs review",
+    "M3 Unit 1.pdf: Ambiguous module code (M2-M5); needs review",
+    "M4 Unit 1.pdf: Ambiguous module code (M2-M5); needs review",
+    "M5 unit 1-3.pdf: Ambiguous module code (M2-M5); needs review",
+    "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf: Normalised MAT101 -> MTH101",
+    "MAT 121 PAST QUESTIONS AND ANSWER.pdf: Normalised MAT121 -> MTH121",
+    "PHY 107_108.pdf: Contains PHY107 and PHY108; filed under PHY107",
+    "PHY101_Module 2.pdf: Uncategorised; needs review",
+    "PHY101_MODULE 3.pdf: Uncategorised; needs review",
+    "PHY101_MODULE 4.pdf: Uncategorised; needs review",
+    "PHY101_Module 5.pdf: Uncategorised; needs review",
+    "PHY107_Only_Ticked_Answers.pdf: Uncategorised; needs review",
+    "PHY123_General_Physics_II_Past_Questions_Solutions_Answers.docx: Uncategorised; needs review",
+    "SICT_100L_Timetable_2026_2027_v2.docx: Timetable / general SICT 100L resource"
+  ]
+}
