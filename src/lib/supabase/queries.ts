@@ -17,6 +17,10 @@ export type DbCourse = {
   level: string;
   semester: string;
   department_id: string | null;
+  departments?: {
+    name: string;
+    schools?: { code: string } | null;
+  } | null;
 };
 
 export type DbMaterial = {
@@ -57,14 +61,32 @@ export async function getAuthProfile(client: SupabaseBrowserClient): Promise<Aut
   };
 }
 
+function pickOne<T>(value: T | T[] | null | undefined): T | null {
+  if (Array.isArray(value)) return value[0] ?? null;
+  return value ?? null;
+}
+
 export async function listCourses(client: SupabaseBrowserClient): Promise<DbCourse[]> {
   const { data, error } = await client
     .from("courses")
-    .select("id, code, title, units, level, semester, department_id")
+    .select("id, code, title, units, level, semester, department_id, departments:department_id (name, schools:school_id (code))")
     .order("level", { ascending: true })
     .order("code", { ascending: true });
   if (error) throw new Error(error.message);
-  return (data ?? []) as DbCourse[];
+  return ((data ?? []) as any[]).map(row => {
+    const dept = pickOne(row.departments);
+    const school = pickOne(dept?.schools);
+    return {
+      id: row.id,
+      code: row.code,
+      title: row.title,
+      units: row.units,
+      level: row.level,
+      semester: row.semester,
+      department_id: row.department_id ?? null,
+      departments: dept ? { name: dept.name, schools: school ? { code: school.code } : null } : null,
+    } satisfies DbCourse;
+  });
 }
 
 export async function listMaterials(

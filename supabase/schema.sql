@@ -140,6 +140,19 @@ create index if not exists materials_uploaded_by_idx on public.materials (upload
 create index if not exists cbt_questions_course_verified_idx on public.cbt_questions (course_id, verified);
 create index if not exists cbt_attempts_user_idx on public.cbt_attempts (user_id, created_at desc);
 
+-- Explicit privileges (RLS below decides what each role can actually see/write)
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant select on
+  public.schools, public.departments, public.courses,
+  public.profiles, public.materials, public.cbt_questions
+to anon, authenticated;
+grant select, insert, update, delete on
+  public.profiles, public.materials, public.cbt_questions, public.cbt_attempts, public.gpa_snapshots
+to authenticated;
+grant insert, update, delete on public.schools, public.departments, public.courses to authenticated;
+grant select on public.profiles to anon;
+
 -- RLS
 alter table public.schools enable row level security;
 alter table public.departments enable row level security;

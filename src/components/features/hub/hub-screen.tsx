@@ -2,11 +2,12 @@
 import { Icon } from '@/components/icons'
 import { ScreenHeading } from '@/components/layout/screen-heading'
 import { CourseCard } from '@/components/features/courses/course-card'
-import { catalog, stored, type Course, type Note, type Profile } from '@/lib/demo-data'
+import { catalog as demoCatalog, stored, type Course, type Note, type Profile } from '@/lib/demo-data'
 import { gpaSavedKey, type GpaState } from '@/lib/gpa'
 import { btn, gold, quiet } from '@/lib/ui-styles'
 
 export function HubScreen({
+  catalog = demoCatalog,
   profile,
   lastNote,
   recentNotes,
@@ -19,6 +20,7 @@ export function HubScreen({
   onNavigate,
   onSelectTool,
 }: {
+  catalog?: Course[]
   profile: Profile
   lastNote: Note
   recentNotes: string[]

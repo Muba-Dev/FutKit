@@ -1,57 +1,52 @@
 # FutKit — FUTMINNA Academic Hub
 
-FutKit is a student-first academic platform for FUTMINNA: personalized course hubs, lecture notes, solved past questions, CBT practice, and study tools.
+FutKit is an independent, installable study companion for FUTMINNA students (`100L`–`400L`): course hubs, lecture notes, solved past questions, CBT practice, offline saved materials, and a 5.00-scale GPA/CGPA calculator.
 
 ## Stack
-- **Frontend:** Next.js (App Router) + TypeScript + Tailwind CSS
-- **UI:** shadcn-style component patterns (Tailwind + CVA/clsx/tailwind-merge ready)
-- **Backend/DB/Auth/Storage:** Supabase (PostgreSQL + Auth + Storage)
-- **Math rendering:** KaTeX (`src/components/math.tsx`)
-- **PWA:** Web manifest included (`src/app/manifest.ts`); service-worker/offline caching can be added with Serwist/next-pwa.
+- **Frontend:** Next.js 15 (App Router) + TypeScript + Tailwind CSS
+- **UI:** shadcn-style component patterns, KaTeX for maths
+- **Backend/DB/Auth/Storage:** Supabase (PostgreSQL + Auth + private Storage bucket)
+- **PWA:** `public/manifest.webmanifest`, app icons, `public/study-worker.js` offline cache
 
 ## Project structure
-- `src/app/` — App Router pages (`/`, `/hub`, `/courses`, `/courses/[code]`, `/cbt/[code]`, `/tools`, `/library`, `/admin`)
-- `src/components/` — shared UI (app shell, course card, math renderer)
-- `src/lib/` — utilities, demo data, Supabase client helpers
-- `supabase/schema.sql` — starter Postgres schema + RLS policies
-- `prototype/` — original high-fidelity HTML prototype (design reference)
-- `docs/futkit-design-spec.md` — product/design spec
+- `src/app/` — App Router pages (`/`, `/hub`, `/courses`, `/courses/[code]`, `/cbt/[code]`, `/tools`, `/library`, `/admin`) and `/api/materials/[id]/download`
+- `src/components/features/` — home, hub, courses, CBT, tools (including `gpa/`), auth, admin
+- `src/config/grading.ts` — **single source of truth** for FUTMINNA 5.00 grading rules, indicative classification bands, score ranges, carryover/retake placeholder policy
+- `src/lib/gpa.ts` + `src/hooks/use-gpa-calculator.ts` — GPA/CGPA/predictor formulas and per-profile localStorage persistence
+- `src/lib/supabase/` — browser/server clients, config guard, Auth and material queries
+- `supabase/schema.sql` — Postgres tables, RLS policies, RLS role helpers, private `materials` bucket
+- `supabase/grants.sql` / `supabase/fix-grants.sql` — explicit `anon`/`authenticated` table privileges + verification query
+- `tests/gpa.test.mjs` — unit tests for grading calculations (`npm test`)
+- `docs/futkit-design-spec.md` — product/design spec (Figma-aligned)
 
 ## Setup
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Create your Supabase project, then copy env vars:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Fill in:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - (optional) `SUPABASE_SERVICE_ROLE_KEY` for server-side admin scripts
-
-3. In Supabase SQL Editor, run:
-   - `supabase/schema.sql`
-   - `supabase/migrations/20261224_course_rep_review.sql`
-
-4. In Supabase Auth, create rep/admin users and set their `public.profiles.role`
-   value to `rep` or `admin`. Students default to `student`.
-
-4. Start dev server:
+2. Configure Supabase keys in `.env.local` (Dashboard → Project Settings → API):
+   - `NEXT_PUBLIC_SUPABASE_URL` — project URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — publishable/anon key (safe for browser)
+   - `SUPABASE_SERVICE_ROLE_KEY` — optional, server-only admin scripts (never exposed to browser)
+3. In Supabase SQL Editor, run `supabase/schema.sql`, then `supabase/grants.sql` if PostgREST reports `permission denied for table ...`.
+4. In Supabase Auth, create accounts and set `public.profiles.role` to `rep` or `admin`. New users default to `student`.
+5. Start the dev server:
    ```bash
    npm run dev
    ```
+6. Verify:
+   ```bash
+   npm test
+   npx tsc --noEmit
+   npm run build
+   ```
 
-## Supabase notes
-- Create a Storage bucket (e.g. `materials`) for PDFs.
-- Keep RLS enabled. Starter policies allow public read of verified materials/courses and restrict writes to `rep/admin` roles.
-- Store role in `public.profiles.role` (`student | rep | admin`).
+## Supabase access model
+- `student`: browses verified courses/materials, practises CBT, saves to offline library, uses the GPA calculator.
+- `rep`: uploads material drafts (`verified = false`) into a private `materials` bucket under their user ID folder.
+- `admin`: reviews drafts, sets `verified = true` to publish, unpublishes or deletes.
+- `/api/materials/[id]/download` issues short-lived signed URLs only for verified materials (or the owner/admin).
+- GPA calculator state is localStorage-first, scoped per `school|department|level|semester`, with an explicit "Save to Hub" snapshot and cloud backup table `public.gpa_snapshots` for signed-in users.
 
-## Next implementation steps
-- Wire real personalization (localStorage first, then Supabase profile).
-- Connect course/material queries to Supabase.
-- Implement CBT engine (timer, scoring, attempt storage) using `cbt_questions`/`cbt_attempts`.
-- Add Auth (Supabase) and protect `/admin`.
-- Add Serwist/next-pwa service worker for offline caching of app shell + saved PDFs.
-- Add shadcn/ui components via CLI as needed and replace demo UI pieces.
+## Grading rules & handbook verification
+`src/config/grading.ts` holds grade points (`A=5 … F=0`), indicative score ranges, indicative degree classification bands, and a placeholder carryover/retake policy. UI labels classification bands **"Indicative (verify against your official FUTMINNA Student Handbook)"**. Update this file once the official handbook is confirmed.

@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Icon } from '@/components/icons'
 import { ScreenHeading } from '@/components/layout/screen-heading'
 import { FutKitBadge } from '@/components/ui/futkit-badge'
-import { catalog, noteSize, notes, questions, tabs, type Course, type Note } from '@/lib/demo-data'
+import { catalog as demoCatalog, noteSize, notes, questions, tabs, type Course, type Note } from '@/lib/demo-data'
 import { btn, card, primary, quiet } from '@/lib/ui-styles'
 
 export function CourseDetailScreen({
+  catalog = demoCatalog,
   course,
   tab,
   onTabChange,
@@ -21,6 +22,7 @@ export function CourseDetailScreen({
   onSaveNote,
   onPractice,
 }: {
+  catalog?: Course[]
   course: Course
   tab: number
   onTabChange: (tab: number) => void

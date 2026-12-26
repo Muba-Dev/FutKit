@@ -3,10 +3,11 @@ import type { RefObject } from 'react'
 import { Icon } from '@/components/icons'
 import { CourseCard } from '@/components/features/courses/course-card'
 import { StudyArt } from '@/components/features/home/study-art'
-import { catalog, type Course, type Screen } from '@/lib/demo-data'
+import { catalog as demoCatalog, type Course, type Screen } from '@/lib/demo-data'
 import { btn, card, gold, quiet, tag } from '@/lib/ui-styles'
 
 export function LandingScreen({
+  catalog = demoCatalog,
   query,
   onQueryChange,
   searchFocus,
@@ -23,6 +24,7 @@ export function LandingScreen({
   onReview,
   onFocusSearch,
 }: {
+  catalog?: Course[]
   query: string
   onQueryChange: (value: string) => void
   searchFocus: boolean

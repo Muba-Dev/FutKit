@@ -16,14 +16,17 @@ import { HubScreen } from '@/components/features/hub/hub-screen'
 import { ToolsScreen } from '@/components/features/tools/tools-screen'
 import { Modal } from '@/components/ui/dialog'
 import {
-  catalog, emptyFilter, notes, questions, restoreCbt, routeForScreen, saveLocal, screens, stored, write,
+  emptyFilter, notes, questions, restoreCbt, routeForScreen, saveLocal, screens, stored, write,
   type CbtSnapshot, type Course, type MistakeBankEntry, type Note, type Profile, type Question, type Screen,
 } from '@/lib/demo-data'
+import { useLiveData } from '@/hooks/use-live-data'
 
 // Route/state shell: keeps the Figma design intact while composing real feature components.
 function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTool?: 'CGPA calculator' | 'Offline library' }) {
   const router = useRouter()
   const pathname = usePathname()
+  const live = useLiveData()
+  const catalog = live.courses
   const [restored] = useState(restoreCbt)
   const [screen, setScreen] = useState<Screen>(initialScreen ?? (restored.run?.stage === 'active' ? 'cbt' : 'landing'))
   const [dark, setDark] = useState(() => stored('dark', false))
@@ -192,17 +195,17 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       {screen === 'hub' && profileError && <p role="alert" className="mb-4 rounded-xl bg-error p-3 text-sm font-bold text-error-ink">Your new profile applies to this session only. {profileError}</p>}
       {screen === 'course' && offlineError && <p role="alert" className="mb-4 rounded-xl bg-error p-3 text-sm font-bold text-error-ink">{offlineError}</p>}
 
-      {screen === 'landing' && <LandingScreen query={query} onQueryChange={setQuery} searchFocus={searchFocus} onSearchFocusChange={setSearchFocus} searchBox={searchBox} searchMatches={searchMatches} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onSubmitSearch={() => { setFilter(emptyFilter); navigate('courses') }} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onOpenProfile={() => setDialog('profile')} onBrowse={browse} onReview={review} onFocusSearch={() => { searchBox.current?.scrollIntoView({ block: 'center' }); searchBox.current?.focus() }} />}
+      {screen === 'landing' && <LandingScreen catalog={catalog} query={query} onQueryChange={setQuery} searchFocus={searchFocus} onSearchFocusChange={setSearchFocus} searchBox={searchBox} searchMatches={searchMatches} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onSubmitSearch={() => { setFilter(emptyFilter); navigate('courses') }} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onOpenProfile={() => setDialog('profile')} onBrowse={browse} onReview={review} onFocusSearch={() => { searchBox.current?.scrollIntoView({ block: 'center' }); searchBox.current?.focus() }} />}
 
-      {screen === 'hub' && <HubScreen profile={profile} lastNote={lastNote} recentNotes={recentNotes} days={days} examDateLabel={examDate.current.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenNote={openNote} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onSelectTool={selectTool} />}
+      {screen === 'hub' && <HubScreen catalog={catalog} profile={profile} lastNote={lastNote} recentNotes={recentNotes} days={days} examDateLabel={examDate.current.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenNote={openNote} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onSelectTool={selectTool} />}
 
       {screen === 'courses' && <CoursesScreen query={query} onQueryChange={setQuery} filter={filter} onFilterChange={setFilter} matches={matches} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenCourse={c => openCourse(c)} onBrowse={browse} />}
 
-      {screen === 'course' && <CourseDetailScreen course={course} tab={tab} onTabChange={setTab} online={online} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} />}
+      {screen === 'course' && <CourseDetailScreen catalog={catalog} course={course} tab={tab} onTabChange={setTab} online={online} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} />}
 
       {screen === 'cbt' && <CbtScreen stage={stage} mode={mode} seconds={seconds} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.length} onConfigure={() => setDialog('setup')} onFinish={() => setDialog('submit')} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : setDialog('submit')} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
 
-      {screen === 'tools' && <ToolsScreen tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
+      {screen === 'tools' && <ToolsScreen catalog={catalog} tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
 
       {screen === 'rep' && <>
         <div className="mb-4 sm:mb-6"><span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest">Course rep portal</span><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">Stage course resources</h1><p className="mt-1 text-sm text-muted sm:mt-2">Prepare local drafts. They are not verified, uploaded, or published.</p></div>

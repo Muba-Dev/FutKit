@@ -5,11 +5,12 @@ import { FutKitBadge } from '@/components/ui/futkit-badge'
 import { FutminnaContext } from '@/components/features/tools/futminna-context'
 import { GpaCalculator } from '@/components/features/tools/gpa/gpa-calculator'
 import { useGpaCalculator, type GpaScope } from '@/hooks/use-gpa-calculator'
-import { catalog, notes, type Course, type Note } from '@/lib/demo-data'
+import { catalog as demoCatalog, notes, type Course, type Note } from '@/lib/demo-data'
 import { btn, card, primary, quiet } from '@/lib/ui-styles'
 import { usePathname, useRouter } from 'next/navigation'
 
 export function ToolsScreen({
+  catalog = demoCatalog,
   tool,
   onSelectTool,
   scope,
@@ -23,6 +24,7 @@ export function ToolsScreen({
   onRemoveNote,
   onOpenCourse,
 }: {
+  catalog?: Course[]
   tool: 'CGPA calculator' | 'Offline library'
   onSelectTool: (tool: 'CGPA calculator' | 'Offline library') => void
   scope: GpaScope
