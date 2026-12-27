@@ -9,7 +9,7 @@ FutKit is an independent, installable study companion for FUTMINNA students (`10
 - **PWA:** `public/manifest.webmanifest`, app icons, `public/study-worker.js` offline cache
 
 ## Project structure
-- `src/app/` — App Router pages (`/`, `/hub`, `/courses`, `/courses/[code]`, `/cbt/[code]`, `/tools`, `/library`, `/admin`) and `/api/materials/[id]/download`
+- `src/app/` — App Router pages (`/`, `/hub`, `/courses`, `/courses/[code]`, `/courses/[code]/read/[id]`, `/cbt/[code]`, `/tools`, `/library`, `/admin`) and `/api/materials/[id]/view` + `/api/materials/[id]/download`
 - `src/components/features/` — home, hub, courses, CBT, tools (including `gpa/`), auth, admin
 - `src/config/grading.ts` — **single source of truth** for FUTMINNA 5.00 grading rules, indicative classification bands, score ranges, carryover/retake placeholder policy
 - `src/lib/gpa.ts` + `src/hooks/use-gpa-calculator.ts` — GPA/CGPA/predictor formulas and per-profile localStorage persistence
@@ -46,6 +46,7 @@ FutKit is an independent, installable study companion for FUTMINNA students (`10
 - `rep`: uploads material drafts (`verified = false`) into a private `materials` bucket under their user ID folder.
 - `admin`: reviews drafts, sets `verified = true` to publish, unpublishes or deletes.
 - `/api/materials/[id]/download` issues short-lived signed URLs only for verified materials (or the owner/admin).
+- `/api/materials/[id]/view` streams the same files inline (`Content-Disposition: inline`, Range support) for `/courses/[code]/read/[id]`: PDF.js renders PDFs page-by-page with zoom, search, and `?page=N` deep links; `.docx` is rendered inline with Mammoth and `.pptx` slide text with JSZip (no Python or external viewer needed). "Save offline" caches the full file in the Cache API/service worker, separate from "Read online" and "Download".
 - GPA calculator state is localStorage-first, scoped per `school|department|level|semester`, with an explicit "Save to Hub" snapshot and cloud backup table `public.gpa_snapshots` for signed-in users.
 
 ## Grading rules & handbook verification

@@ -1,12 +1,14 @@
 // FUTKIT offline app shell; keep the worker URL stable for installed clients.
 const scope = new URL(self.registration.scope)
-const cacheName = `futkit-shell-v4:${scope.pathname}`
+const cacheName = `futkit-shell-v5:${scope.pathname}`
+const materialCacheName = 'futkit-materials-v1'
 const staticAssets = [
   'futkit.svg',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',
+  'pdf.worker.min.mjs',
 ].map(path => new URL(path, scope).href)
 const isBuildAsset = url => url.origin === scope.origin &&
   (url.pathname.startsWith(`${scope.pathname}assets/`) || url.pathname.startsWith('/_next/static/'))
@@ -45,6 +47,7 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
     `futkit-shell-v1:${scope.pathname}`,
   ].filter(name => name !== cacheName).map(name => caches.delete(name)))
   await caches.delete(`futkit-shell-v2:${scope.pathname}`)
+  await caches.delete('futkit-materials-v1')
   await self.clients.claim()
 })()))
 
@@ -67,14 +70,32 @@ self.addEventListener('fetch', event => {
         return await cache.match(request) ?? await cache.match(scope.href) ?? Response.error()
       }
     })())
-  } else if (isBuildAsset(url) || staticAssets.includes(url.href)) {
+  } else if (isBuildAsset(url) || staticAssets.includes(url.href) || url.pathname.startsWith(`${scope.pathname}pdf-cmaps/`)) {
     event.respondWith((async () => {
       const cache = await caches.open(cacheName)
       const saved = await cache.match(request)
       if (saved) return saved
       const response = await fetch(request)
-      if (response.ok && isBuildAsset(url)) await cache.put(request, response.clone()).catch(() => {})
+      if (response.ok) await cache.put(request, response.clone()).catch(() => {})
       return response
+    })())
+  } else if (/^\/api\/materials\/[^/]+\/view$/.test(url.pathname)) {
+    // Reader files are cached only when the student taps "Save offline".
+    // On reconnect/network error, serve the full cached response for any request
+    // (including Range requests from PDF.js).
+    event.respondWith((async () => {
+      const cacheKey = url.pathname
+      const cache = await caches.open(materialCacheName)
+      try {
+        if (self.navigator.onLine) {
+          const response = await fetch(request)
+          if (response.ok && response.status === 200) await cache.put(cacheKey, response.clone()).catch(() => {})
+          return response
+        }
+      } catch {
+        // Fall through to the cached copy below.
+      }
+      return await cache.match(cacheKey) ?? Response.json({ error: 'Offline and this file has not been saved for offline reading.' }, { status: 503 })
     })())
   }
 })

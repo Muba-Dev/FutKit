@@ -238,12 +238,18 @@ drop policy if exists "owner write gpa snapshot" on public.gpa_snapshots;
 create policy "owner write gpa snapshot" on public.gpa_snapshots for all
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
--- Private storage bucket for uploaded files. Files are served only via signed URLs
--- issued by /api/materials/[id]/download after verification checks.
+-- Private storage bucket for uploaded files. Files are served only via short-lived signed
+-- URLs issued by /api/materials/[id]/view (inline reader) or /download after verification checks.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'materials', 'materials', false, 26214400,
-  array['application/pdf', 'image/jpeg', 'image/png', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+  array[
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  ]
 )
 on conflict (id) do update set
   public = false,

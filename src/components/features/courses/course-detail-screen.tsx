@@ -5,6 +5,7 @@ import { ScreenHeading } from '@/components/layout/screen-heading'
 import { FutKitBadge } from '@/components/ui/futkit-badge'
 import { catalog as demoCatalog, noteSize, notes, questions, tabs, type Course, type Note } from '@/lib/demo-data'
 import type { DbMaterial } from '@/lib/supabase/queries'
+import { MaterialCardActions } from '@/components/features/courses/material-card-actions'
 import { btn, card, primary, quiet } from '@/lib/ui-styles'
 
 function fileSizeLabel(bytes: number | null | undefined) {
@@ -19,7 +20,6 @@ export function CourseDetailScreen({
   course,
   tab,
   onTabChange,
-  online,
   offline,
   saving,
   offlineMessage,
@@ -35,7 +35,6 @@ export function CourseDetailScreen({
   course: Course
   tab: number
   onTabChange: (tab: number) => void
-  online: boolean
   offline: Record<string, string>
   saving: string
   offlineMessage: string
@@ -62,7 +61,7 @@ export function CourseDetailScreen({
     <div role="group" aria-label="Course sections" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-paper p-1.5 @min-[690px]:grid-cols-4">{tabs.map((t, i) => <button key={t} aria-pressed={i === tab} onClick={() => onTabChange(i)} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-sm font-extrabold ${i === tab ? 'bg-brand-active text-white [[data-theme=dark]_&]:text-brand' : 'text-muted hover:bg-soft'}`}><span className="hidden shrink-0 sm:inline"><Icon name={['file', 'book', 'zap', 'layers'][i]} size={16} /></span>{t}</button>)}</div>
     {!course.cbt ? <div className={card}>No sample content for {course.code}. <button className={btn} onClick={() => onOpenCourse(catalog[0], tab)}>Open MTH101 starter course</button></div> : <>
       {tab === 0 && <div className="grid gap-3">
-        {courseNotes.map(n => <article key={n.id} className={`${card} flex flex-wrap items-center justify-between gap-3`}><div className="flex items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft"><Icon name="file" /></span><div><h3 className="font-extrabold">{n.title}</h3><p className={quiet}>{n.week} · {n.topic ? `${n.topic} · ` : ''}{noteSize(n)}</p></div></div><div className="flex flex-wrap items-center gap-2"><button className={btn} onClick={() => onOpenNote(n)}>{online ? 'Read online' : 'Read note'}</button>{offline[n.id] ? <FutKitBadge tone="green"><Icon name="check" size={15} /> Saved offline</FutKitBadge> : <button className={btn} disabled={!!saving} onClick={() => void onSaveNote(n)}><Icon name="download" />{saving === n.id ? 'Saving…' : 'Save offline'}</button>}</div></article>)}
+        {courseNotes.map(n => <article key={n.id} className={`${card} flex flex-wrap items-center justify-between gap-3`}><div className="flex items-center gap-3"><span className="grid size-11 shrink-0 place-items-center rounded-xl bg-soft"><Icon name="file" /></span><div><h3 className="font-extrabold">{n.title}</h3><p className={quiet}>{n.week} · {n.topic ? `${n.topic} · ` : ''}{noteSize(n)}</p></div></div><div className="flex flex-wrap items-center gap-2"><button className={btn} onClick={() => onOpenNote(n)}>{offline[n.id] ? 'Read saved note' : 'Read summary'}</button>{offline[n.id] ? <FutKitBadge tone="green"><Icon name="check" size={15} /> Saved offline</FutKitBadge> : <button className={btn} disabled={!!saving} onClick={() => void onSaveNote(n)}><Icon name="download" />{saving === n.id ? 'Saving…' : 'Save offline'}</button>}</div></article>)}
         {verifiedFiles.length > 0 && <div className="grid gap-2 border-t border-line pt-3">
           <p className="text-xs font-extrabold uppercase tracking-wider text-muted">Verified FUTKIT library files</p>
           {verifiedFiles.map(m => <article key={m.id} className={`${card} flex flex-wrap items-center justify-between gap-3`}>
@@ -73,10 +72,7 @@ export function CourseDetailScreen({
                 <p className={quiet}>{[m.session, fileSizeLabel(m.file_size_bytes)].filter(Boolean).join(' · ') || 'Verified study resource'}</p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <FutKitBadge tone="green"><Icon name="check" size={15} /> Verified</FutKitBadge>
-              <a className={primary} href={`/api/materials/${m.id}/download`}><Icon name="download" size={16} /> Download</a>
-            </div>
+            <MaterialCardActions material={m} courseCode={course.code} />
           </article>)}
         </div>}
         <p role="status" className={quiet}>{offlineMessage}</p>
@@ -92,10 +88,7 @@ export function CourseDetailScreen({
                 <p className={quiet}>{[m.session, fileSizeLabel(m.file_size_bytes)].filter(Boolean).join(' · ') || 'Verified past question'}</p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <FutKitBadge tone="green"><Icon name="check" size={15} /> Verified</FutKitBadge>
-              <a className={primary} href={`/api/materials/${m.id}/download`}><Icon name="download" size={16} /> Download</a>
-            </div>
+            <MaterialCardActions material={m} courseCode={course.code} />
           </article>)}
         </div>}
       </div>}

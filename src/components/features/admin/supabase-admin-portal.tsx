@@ -199,7 +199,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {isAdmin && <button className={`${primary} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, "verified")}>Verify &amp; publish</button>}
                   {isAdmin && <button className={`${btn} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, "rejected")}>Reject</button>}
-                  <a className={`${btn} min-h-9 px-3 text-xs`} href={`/api/materials/${m.id}/download`}>Preview</a>
+                  <a className={`${btn} min-h-9 px-3 text-xs`} href={`/courses/${encodeURIComponent(m.courses?.code ?? courses.find(c => c.id === m.course_id)?.code ?? "MTH101")}/read/${m.id}`}>Read online</a>
                   <button className={`${btn} min-h-9 px-3 text-xs text-error-ink`} disabled={!!busy} onClick={() => void handleDelete(m)}>Delete</button>
                 </div>
               </div>
