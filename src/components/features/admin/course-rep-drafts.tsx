@@ -1,9 +1,11 @@
 "use client";
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/icons'
 import { FutKitBadge as Badge } from '@/components/ui/futkit-badge'
 import { SelectField as Select } from '@/components/ui/select-field'
 import { catalog, saveLocal, stored } from '@/lib/demo-data'
+import { createClient } from '@/lib/supabase/client'
+import { listMaterials, type DbMaterial } from '@/lib/supabase/queries'
 import { card, field, primary, quiet } from '@/lib/ui-styles'
 
 type RepDraft = {id:string;title:string;course:string;session:string;semester:string;status:'Draft'|'Pending Review'|'Rejected'|'Verified';kind:'PDF'|'CBT';topic?:string;fileName?:string;bytes?:number;question?:string;answer?:string}
@@ -24,6 +26,14 @@ export function CourseRepDrafts() {
   const [message,setMessage]=useState('')
   const [busy,setBusy]=useState(false)
   const fileInput=useRef<HTMLInputElement>(null)
+  const [verifiedUploads,setVerifiedUploads]=useState<DbMaterial[]>([])
+  useEffect(()=>{
+    const client=createClient()
+    if(!client)return
+    let active=true
+    void listMaterials(client,{verified:true}).then(items=>{if(active)setVerifiedUploads(items)}).catch(()=>{})
+    return()=>{active=false}
+  },[])
   const course=catalog.find(item=>item.code===code.trim().toUpperCase())
   async function createDraft() {
     setError('');setMessage('')
@@ -71,9 +81,15 @@ export function CourseRepDrafts() {
       {error&&<p role="alert" className="rounded-xl bg-error p-3 text-sm font-bold text-error-ink">{error}</p>}{message&&<p role="status" className={quiet}>{message}</p>}
     </form>
     <div className="grid content-start gap-3">
-      <section className={card}><h2 className="font-extrabold">Local drafts</h2><p className={`mt-1 ${quiet}`}>PDF drafts retain file details only; the file itself is not stored or uploaded.</p>{drafts.length? <ul className="mt-2 divide-y divide-line">{drafts.map(item=><li key={item.id} className="grid justify-items-start gap-1 py-3 text-sm"><Badge tone={item.status==='Verified'?'green':item.status==='Rejected'?'red':'gold'}>{item.status}</Badge><strong className="break-all">{item.title}</strong><span className={quiet}>{item.course} · {item.session} · {item.semester} semester · {item.topic||'No topic'} · {item.kind}</span>{item.fileName&&<span className={`break-all ${quiet}`}>{item.fileName} · {Math.ceil((item.bytes??0)/1024)} KB</span>}{item.question&&<details><summary className="min-h-11 cursor-pointer py-2 font-bold">View question draft</summary><p>{item.question}</p><p className={quiet}>Correct answer: {item.answer}</p></details>}</li>)}</ul>:<p className={`mt-2 ${quiet}`}>No local drafts yet.</p>}</section>
-      <section className={card}><h2 className="font-extrabold">Catalog examples</h2><div className="mt-2 flex flex-wrap items-center gap-2"><Badge>Sample content</Badge><span className={quiet}>MTH101 · Limits and continuity</span></div></section>
-      <section className={card}><h2 className="font-extrabold">Verified uploads</h2><p className={`mt-1 ${quiet}`}>None. This version cannot verify or publish materials.</p></section>
+      <section className={card}><h2 className="font-extrabold">Local drafts</h2><p className={`mt-1 ${quiet}`}>PDF drafts retain file details only; the file itself is not stored or uploaded.</p>{drafts.length? <ul className="mt-2 divide-y divide-line">{drafts.map(item=><li key={item.id} className="grid justify-items-start gap-1 py-3 text-sm"><div className="flex flex-wrap items-center gap-1.5"><Badge tone={item.status==='Verified'?'green':item.status==='Rejected'?'red':'gold'}>{item.status==='Verified'&&<Icon name="check" size={13}/>}{item.status}</Badge>{item.status!=='Verified'&&<Badge tone="neutral">Not published</Badge>}</div><strong className="break-all">{item.title}</strong><span className={quiet}>{item.course} · {item.session} · {item.semester} semester · {item.topic||'No topic'} · {item.kind}</span>{item.fileName&&<span className={`break-all ${quiet}`}>{item.fileName} · {Math.ceil((item.bytes??0)/1024)} KB</span>}{item.status!=='Verified'&&<span className="text-xs font-bold text-warm-ink">Not visible to students until an admin verifies the uploaded file.</span>}{item.question&&<details><summary className="min-h-11 cursor-pointer py-2 font-bold">View question draft</summary><p>{item.question}</p><p className={quiet}>Correct answer: {item.answer}</p></details>}</li>)}</ul>:<p className={`mt-2 ${quiet}`}>No local drafts yet.</p>}</section>
+      <section className={card}><h2 className="font-extrabold">Catalog examples</h2><div className="mt-2 flex flex-wrap items-center gap-2"><Badge tone="green"><Icon name="check" size={13}/> Verified sample</Badge><span className={quiet}>MTH101 · Limits and continuity</span></div></section>
+      <section className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-extrabold">Verified uploads</h2><Badge tone={verifiedUploads.length?'green':'neutral'}><Icon name="check" size={13}/> {verifiedUploads.length} verified</Badge></div>
+        <p className={`mt-1 ${quiet}`}>Admin-verified materials are visible to every student without login.</p>
+        {verifiedUploads.length
+          ? <ul className="mt-2 grid gap-1.5">{verifiedUploads.slice(0,5).map(m=><li key={m.id} className="flex flex-wrap items-center gap-2 text-xs"><Badge tone="green"><Icon name="check" size={12}/> Verified</Badge><span className="min-w-0 break-words font-bold">{m.title}</span><span className={quiet}>{m.courses?.code??''}</span></li>)}{verifiedUploads.length>5&&<li className={quiet}>+ {verifiedUploads.length-5} more verified files</li>}</ul>
+          : <p className={`mt-2 ${quiet}`}>No verified uploads yet.</p>}
+      </section>
     </div>
   </div>
 }

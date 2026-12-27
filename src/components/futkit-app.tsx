@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { Icon } from '@/components/icons'
 import { SiteFooter } from '@/components/layout/site-footer'
@@ -19,6 +19,9 @@ import {
   emptyFilter, notes, questions, restoreCbt, routeForScreen, saveLocal, screens, stored, write,
   type CbtSnapshot, type Course, type MistakeBankEntry, type Note, type Profile, type Question, type Screen,
 } from '@/lib/demo-data'
+import { aggregateTopicScores, questionKey, readCbtHistory, saveCbtHistory, scoreTopics, type AttemptRecord } from '@/lib/cbt-history'
+import { getResumeTarget, type ResumeTarget } from '@/lib/reader-offline'
+import { searchCourses } from '@/lib/search'
 import { useLiveData } from '@/hooks/use-live-data'
 
 // Route/state shell: keeps the Figma design intact while composing real feature components.
@@ -30,12 +33,16 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [restored] = useState(restoreCbt)
   const [screen, setScreen] = useState<Screen>(initialScreen ?? (restored.run?.stage === 'active' ? 'cbt' : 'landing'))
   const [dark, setDark] = useState(() => stored('dark', false))
+  const [returning, setReturning] = useState(() => stored('visited', false))
   const [profile, setProfile] = useState<Profile>(() => stored('profile', { school: stored('school', 'SICT'), department: stored('department', 'Computer Science'), level: stored('level', '100L'), semester: stored('semester', '1st') }))
   const { school, department, level, semester } = profile
   const [profileError, setProfileError] = useState('')
   const [filter, setFilter] = useState<CourseFilter>(emptyFilter)
   const [query, setQuery] = useState('')
-  const [course, setCourse] = useState<Course>(catalog[0])
+  const [course, setCourse] = useState<Course>(() => {
+    const code = /^\/courses\/([^/]+)$/i.exec(pathname ?? '')?.[1]
+    return catalog.find(c => c.code.toLowerCase() === decodeURIComponent(code ?? '').toLowerCase()) ?? catalog[0]
+  })
   const [tab, setTab] = useState(0)
   const [saved, setSaved] = useState<string[]>(() => stored('bookmarks', ['MTH101']))
   const [offline, setOffline] = useState<Record<string, string>>(() => stored('offline', {}))
@@ -61,6 +68,9 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [flags, setFlags] = useState<number[]>(restored.run?.flags ?? [])
   const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)))
   const [attempts, setAttempts] = useState(restored.attempts)
+  const [cbtHistory, setCbtHistory] = useState<AttemptRecord[]>(readCbtHistory)
+  const [autoSubmitted, setAutoSubmitted] = useState(false)
+  const [resumeTarget, setResumeTarget] = useState<ResumeTarget | null>(null)
   const [mistakeBank, setMistakeBank] = useState<MistakeBankEntry[]>(() => {
     const value = stored<MistakeBankEntry[]>('mistake-bank', [])
     return Array.isArray(value) ? value.filter(entry => entry?.question && Number.isFinite(entry.streak)) : []
@@ -70,27 +80,60 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const heading = useRef<HTMLHeadingElement>(null)
   const [jump, setJump] = useState(false)
   const searchBox = useRef<HTMLInputElement>(null)
-  const q = test[idx]
   const missed = test.filter((item, i) => answers[i] !== item.answer)
-  const score = Math.round(100 * (test.length - missed.length) / test.length)
-  const searchMatches = catalog.filter(c => `${c.code} ${c.title} ${c.code === 'MTH101' ? 'limits continuity algebra sets past questions' : ''}`.toLowerCase().includes(query.trim().toLowerCase()))
-  const matches = searchMatches.filter(c => (filter.school === 'All schools' || c.school === 'All' || c.school === filter.school) && (filter.level === 'All levels' || c.level === filter.level) && (filter.semester === 'All semesters' || c.semester === filter.semester))
+  const score = test.length ? Math.round(100 * (test.length - missed.length) / test.length) : 0
   const examDate = useRef(new Date(Date.now() + 14 * 86400000))
   const days = Math.max(0, Math.ceil((examDate.current.getTime() - Date.now()) / 86400000))
+
+  const materialSources = useMemo(() => live.materials.map(m => ({
+    courseCode: m.courses?.code,
+    title: m.title,
+    topic: m.topic,
+  })), [live.materials])
+  const materialCounts = useMemo(() => {
+    const counts: Record<string, number> = {}
+    for (const m of live.materials) {
+      const code = m.courses?.code
+      if (code) counts[code] = (counts[code] ?? 0) + 1
+    }
+    return counts
+  }, [live.materials])
+  const searchCatalog = (courses: Course[]) => searchCourses(query, courses, materialSources)
+  const searchMatches = searchCatalog(catalog)
+  const matches = searchCatalog(catalog.filter(c =>
+    (filter.school === 'All schools' || c.school === 'All' || c.school === filter.school) &&
+    (filter.level === 'All levels' || c.level === filter.level) &&
+    (filter.semester === 'All semesters' || c.semester === filter.semester)
+  ))
+  const topicScores = useMemo(() => aggregateTopicScores(cbtHistory), [cbtHistory])
+  const weakTopics = topicScores.filter(t => t.percent < 70).slice(0, 3)
 
   function navigate(to: Screen, scroll = true) {
     if (to !== screen) setSearchFocus(false)
     setScreen(to)
     setJump(scroll)
     if (scroll && to === screen) { preview.current?.scrollIntoView({ block: 'start' }); heading.current?.focus({ preventScroll: true }) }
-    const targetRoute = to === 'tools' ? (tool === 'Offline library' ? '/library' : '/tools') : routeForScreen[to]
+    const targetRoute = to === 'tools' ? (tool === 'Offline library' ? '/library' : '/tools')
+      : to === 'course' ? `/courses/${course.code}`
+      : to === 'cbt' ? `/cbt/${course.code}`
+      : routeForScreen[to]
     if (targetRoute && pathname !== targetRoute) router.push(targetRoute)
   }
   useEffect(() => { if (jump) { preview.current?.scrollIntoView({ block: 'start' }); heading.current?.focus({ preventScroll: true }); setJump(false) } }, [screen, jump])
   useEffect(() => { write('dark', dark) }, [dark])
   useEffect(() => { write('bookmarks', saved) }, [saved])
   useEffect(() => {
-    const update = () => setOnline(navigator.onLine)
+    if (!returning) write('visited', true)
+    setResumeTarget(getResumeTarget())
+  }, [returning])
+  useEffect(() => {
+    const code = /^\/courses\/([^/]+)$/i.exec(pathname ?? '')?.[1]
+    if (!code) return
+    const found = catalog.find(c => c.code.toLowerCase() === decodeURIComponent(code).toLowerCase())
+    if (found) setCourse(found)
+  }, [pathname, catalog])
+  useEffect(() => {
+    const update = () => { setOnline(navigator.onLine); setResumeTarget(getResumeTarget()) }
     window.addEventListener('online', update); window.addEventListener('offline', update)
     return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
   }, [])
@@ -100,15 +143,21 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     return () => window.clearInterval(timer)
   }, [stage, mode])
   useEffect(() => {
-    if (stage === 'active' && mode === 'Exam mode' && seconds === 0 && !completed.current) { completed.current = true; setDialog(null); setStage('results'); setAttempts(a => [...a, score]); updateMistakeBank() }
-  }, [seconds, stage, mode, score])
+    if (stage === 'active' && mode === 'Exam mode' && seconds === 0 && !completed.current) finishTest(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seconds, stage, mode])
   useEffect(() => {
     if (stage === 'intro' || sampleReview.current) return
     const snapshot: CbtSnapshot = { run: { items: test.map(item => questions.indexOf(item)), idx, answers, flags, mode, deadline: deadline.current, stage }, attempts }
     setCbtError(saveLocal('cbt', snapshot))
   }, [test, idx, answers, flags, mode, stage, attempts])
 
-  function start(items: Question[], nextMode = setupMode) { completed.current = false; sampleReview.current = false; deadline.current = Date.now() + items.length * 60000; setMode(nextMode); setTest(items); setIdx(0); setAnswers({}); setFlags([]); setSeconds(items.length * 60); setDialog(null); setStage('active'); navigate('cbt') }
+  function start(items: Question[], nextMode = setupMode) {
+    completed.current = false; sampleReview.current = false; setAutoSubmitted(false)
+    deadline.current = Date.now() + items.length * 60000
+    setMode(nextMode); setTest(items); setIdx(0); setAnswers({}); setFlags([])
+    setSeconds(items.length * 60); setDialog(null); setStage('active'); navigate('cbt')
+  }
   function updateMistakeBank() {
     const next = mistakeBank.map(entry => ({ ...entry }))
     test.forEach((question, i) => {
@@ -128,7 +177,32 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     setMistakeBank(next)
     saveLocal('mistake-bank', next)
   }
-  function submit() { if (completed.current) return; completed.current = true; setAttempts(a => [...a, score]); updateMistakeBank(); setStage('results'); setDialog(null); setJump(true) }
+  function recordAttempt(wasAutoSubmitted: boolean) {
+    if (sampleReview.current) return
+    const record: AttemptRecord = {
+      at: new Date().toISOString(),
+      mode,
+      score,
+      total: test.length,
+      autoSubmitted: wasAutoSubmitted,
+      topics: scoreTopics(test, missed),
+      missed: missed.map(questionKey),
+    }
+    const next = [record, ...cbtHistory].slice(0, 30)
+    setCbtHistory(next)
+    saveCbtHistory(next)
+  }
+  function finishTest(wasAutoSubmitted = false) {
+    if (completed.current) return
+    completed.current = true
+    setAutoSubmitted(wasAutoSubmitted)
+    setAttempts(a => [...a, score])
+    updateMistakeBank()
+    recordAttempt(wasAutoSubmitted)
+    setStage('results')
+    setDialog(null)
+    setJump(true)
+  }
   function review() {
     if (stage === 'intro') { sampleReview.current = true; setTest(questions); setIdx(0); setAnswers({ 0: 2, 1: 0, 2: 3 }); setStage('results') }
     navigate('cbt')
@@ -173,6 +247,10 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     const drill = Array.from({ length: 5 }, (_, i) => base[i % base.length])
     start(drill, 'Practice mode')
   }
+  function resumeFile(target: ResumeTarget) {
+    const code = target.courseCode || 'MTH101'
+    router.push(`/courses/${encodeURIComponent(code)}/read/${encodeURIComponent(target.id)}?page=${target.lastPage}`)
+  }
 
   const testing = screen === 'cbt' && stage === 'active'
   const renderDialog = (): ReactNode => {
@@ -182,7 +260,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       if (setupMode === 'Retake missed questions') retakeMissed()
       else start(questions.slice(0, Number(size)), setupMode)
     }} /></Modal>
-    if (dialog === 'submit') return <Modal title="Submit your test?" close={() => setDialog(null)}><CbtSubmitBody unanswered={test.length - Object.keys(answers).length} onBack={() => setDialog(null)} onSubmit={submit} /></Modal>
+    if (dialog === 'submit') return <Modal title={mode === 'Exam mode' ? 'Submit your exam?' : 'Submit your test?'} close={() => setDialog(null)}><CbtSubmitBody unanswered={test.length - Object.keys(answers).length} examMode={mode === 'Exam mode'} onBack={() => setDialog(null)} onSubmit={() => finishTest(false)} /></Modal>
     return null
   }
 
@@ -195,20 +273,20 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       {screen === 'hub' && profileError && <p role="alert" className="mb-4 rounded-xl bg-error p-3 text-sm font-bold text-error-ink">Your new profile applies to this session only. {profileError}</p>}
       {screen === 'course' && offlineError && <p role="alert" className="mb-4 rounded-xl bg-error p-3 text-sm font-bold text-error-ink">{offlineError}</p>}
 
-      {screen === 'landing' && <LandingScreen catalog={catalog} query={query} onQueryChange={setQuery} searchFocus={searchFocus} onSearchFocusChange={setSearchFocus} searchBox={searchBox} searchMatches={searchMatches} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onSubmitSearch={() => { setFilter(emptyFilter); navigate('courses') }} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onOpenProfile={() => setDialog('profile')} onBrowse={browse} onReview={review} onFocusSearch={() => { searchBox.current?.scrollIntoView({ block: 'center' }); searchBox.current?.focus() }} />}
+      {screen === 'landing' && <LandingScreen catalog={catalog} query={query} onQueryChange={setQuery} searchFocus={searchFocus} onSearchFocusChange={setSearchFocus} searchBox={searchBox} searchMatches={searchMatches} materialCounts={materialCounts} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onSubmitSearch={() => { setFilter(emptyFilter); navigate('courses') }} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onOpenProfile={() => setDialog('profile')} onBrowse={browse} onReview={review} onFocusSearch={() => { searchBox.current?.scrollIntoView({ block: 'center' }); searchBox.current?.focus() }} />}
 
-      {screen === 'hub' && <HubScreen catalog={catalog} profile={profile} lastNote={lastNote} recentNotes={recentNotes} days={days} examDateLabel={examDate.current.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenNote={openNote} onOpenCourse={openCourse} onNavigate={to => navigate(to)} onSelectTool={selectTool} />}
+      {screen === 'hub' && <HubScreen catalog={catalog} profile={profile} lastNote={lastNote} recentNotes={recentNotes} days={days} examDateLabel={examDate.current.toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })} saved={saved} materialCounts={materialCounts} resumeTarget={resumeTarget} weakTopics={weakTopics} attemptCount={cbtHistory.length} returning={returning} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenNote={openNote} onOpenCourse={openCourse} onResumeFile={resumeFile} onFixWeakTopic={fixWeakTopic} onNavigate={to => navigate(to)} onSelectTool={selectTool} />}
 
-      {screen === 'courses' && <CoursesScreen query={query} onQueryChange={setQuery} filter={filter} onFilterChange={setFilter} matches={matches} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenCourse={c => openCourse(c)} onBrowse={browse} />}
+      {screen === 'courses' && <CoursesScreen query={query} onQueryChange={setQuery} filter={filter} onFilterChange={setFilter} matches={matches} materialCounts={materialCounts} saved={saved} onToggleBookmark={code => toggle(saved, code, setSaved)} onOpenCourse={c => openCourse(c)} onBrowse={browse} />}
 
-      {screen === 'course' && <CourseDetailScreen catalog={catalog} liveMaterials={live.materials.filter(m => m.courses?.code === course.code)} course={course} tab={tab} onTabChange={setTab} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} />}
+      {screen === 'course' && <CourseDetailScreen catalog={catalog} liveMaterials={live.materials.filter(m => m.courses?.code === course.code)} course={course} tab={tab} onTabChange={setTab} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} onBrowse={browse} />}
 
-      {screen === 'cbt' && <CbtScreen stage={stage} mode={mode} seconds={seconds} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.length} onConfigure={() => setDialog('setup')} onFinish={() => setDialog('submit')} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : setDialog('submit')} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
+      {screen === 'cbt' && <CbtScreen stage={stage} mode={mode} seconds={seconds} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.length} history={cbtHistory} topicScores={topicScores} autoSubmitted={autoSubmitted} onConfigure={() => setDialog('setup')} onFinish={() => setDialog('submit')} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : setDialog('submit')} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
 
       {screen === 'tools' && <ToolsScreen catalog={catalog} tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
 
       {screen === 'rep' && <>
-        <div className="mb-4 sm:mb-6"><span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest">Course rep portal</span><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">Stage course resources</h1><p className="mt-1 text-sm text-muted sm:mt-2">Prepare local drafts. They are not verified, uploaded, or published.</p></div>
+        <div className="mb-4 sm:mb-6"><span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest">Course rep portal</span><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">Stage course resources</h1><p className="mt-1 text-sm text-muted sm:mt-2">Prepare local drafts. Only admin-verified uploads are published to students.</p></div>
         <CourseRepDrafts />
       </>}
 

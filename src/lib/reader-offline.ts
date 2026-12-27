@@ -16,6 +16,8 @@ export type ReadProgress = {
   lastPage: number;
   totalPages: number;
   lastReadAt: string;
+  title?: string;
+  courseCode?: string;
 };
 
 export function viewUrl(id: string) {
@@ -75,4 +77,35 @@ export function getReadProgress(id: string): ReadProgress | null {
 
 export function saveReadProgress(id: string, progress: ReadProgress): void {
   writeMap(READER_PROGRESS_KEY, { ...readMap<ReadProgress>(READER_PROGRESS_KEY), [id]: progress });
+}
+
+export type ResumeTarget = {
+  id: string;
+  title: string;
+  courseCode: string;
+  lastPage: number;
+  totalPages: number;
+  lastReadAt: string;
+};
+
+/** Most recently opened full file, for the returning-user dashboard. */
+export function getResumeTarget(): ResumeTarget | null {
+  const progress = readMap<ReadProgress>(READER_PROGRESS_KEY);
+  const offline = getOfflineMaterials();
+  let best: ResumeTarget | null = null;
+  for (const [id, entry] of Object.entries(progress)) {
+    if (!entry || !Number.isFinite(entry.lastPage) || !entry.lastReadAt) continue;
+    if (!best || entry.lastReadAt > best.lastReadAt) {
+      const saved = offline[id];
+      best = {
+        id,
+        title: entry.title ?? saved?.title ?? "Study file",
+        courseCode: entry.courseCode ?? saved?.courseCode ?? "",
+        lastPage: entry.lastPage,
+        totalPages: entry.totalPages,
+        lastReadAt: entry.lastReadAt,
+      };
+    }
+  }
+  return best;
 }

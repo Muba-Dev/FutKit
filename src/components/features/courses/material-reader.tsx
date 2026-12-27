@@ -114,6 +114,18 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
     return Math.max(0.5, Math.min(2.4, (containerWidth - 32) / pageSizes[0].width));
   }, [fitWidth, pageSizes, containerWidth, scale]);
 
+  const metaRef = useRef<MaterialMeta | null>(null);
+  metaRef.current = meta;
+  const rememberProgress = useCallback((lastPage: number, totalPages: number) => {
+    saveReadProgress(materialId, {
+      lastPage,
+      totalPages,
+      lastReadAt: new Date().toISOString(),
+      title: metaRef.current?.title,
+      courseCode: metaRef.current?.courseCode || courseCode,
+    });
+  }, [materialId, courseCode]);
+
   const setUrlPage = useCallback((next: number) => {
     const current = new URL(window.location.href);
     current.searchParams.set("page", String(next));
@@ -126,10 +138,10 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
     navLock.current = Date.now() + 600;
     setPage(clamped);
     setUrlPage(clamped);
-    saveReadProgress(materialId, { lastPage: clamped, totalPages: numPages, lastReadAt: new Date().toISOString() });
+    rememberProgress(clamped, numPages);
     const element = pageRefs.current.get(clamped);
     if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [numPages, materialId, setUrlPage]);
+  }, [numPages, rememberProgress, setUrlPage]);
 
   useEffect(() => {
     const saved = stored('dark', false);
@@ -221,13 +233,13 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
         const initial = Math.max(1, Math.min(doc.numPages, requested > 1 ? requested : saved));
         setPage(initial);
         setUrlPage(initial);
-        saveReadProgress(materialId, { lastPage: initial, totalPages: doc.numPages, lastReadAt: new Date().toISOString() });
+        rememberProgress(initial, doc.numPages);
       } catch (error) {
         if (active) setLoadError(error instanceof Error ? error.message : "Could not open this PDF.");
       }
     })();
     return () => { active = false; task?.destroy(); };
-  }, [mode, loading, loadError, url, materialId, setUrlPage]);
+  }, [mode, loading, loadError, url, materialId, setUrlPage, rememberProgress]);
 
   // Load DOCX text/HTML inline.
   useEffect(() => {
@@ -364,7 +376,7 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
             if (current !== page) {
               setPage(current);
               setUrlPage(current);
-              saveReadProgress(materialId, { lastPage: current, totalPages: numPages, lastReadAt: new Date().toISOString() });
+              rememberProgress(current, numPages);
             }
             return;
           }
@@ -374,7 +386,7 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
     };
     element.addEventListener("scroll", onScroll, { passive: true });
     return () => { element.removeEventListener("scroll", onScroll); if (frame) window.cancelAnimationFrame(frame); };
-  }, [pdfDoc, pageSizes, effectiveScale, page, numPages, materialId, setUrlPage]);
+  }, [pdfDoc, pageSizes, effectiveScale, page, numPages, setUrlPage, rememberProgress]);
 
   // Keyboard shortcuts for page/zoom navigation.
   useEffect(() => {

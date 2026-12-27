@@ -2,6 +2,7 @@
 import { Icon } from '@/components/icons'
 import { ScreenHeading } from '@/components/layout/screen-heading'
 import { FutKitBadge } from '@/components/ui/futkit-badge'
+import { BackupRestore } from '@/components/features/tools/backup-restore'
 import { FutminnaContext } from '@/components/features/tools/futminna-context'
 import { GpaCalculator } from '@/components/features/tools/gpa/gpa-calculator'
 import { useGpaCalculator, type GpaScope } from '@/hooks/use-gpa-calculator'
@@ -54,5 +55,6 @@ export function ToolsScreen({
       {notes.filter(n => offline[n.id] || recentNotes.includes(n.id)).map(n => <div key={n.id} className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3"><div><p className="mb-1 font-extrabold">{n.title}</p><FutKitBadge tone={offline[n.id] ? 'green' : 'neutral'}><Icon name={offline[n.id] ? 'check' : 'clock'} size={14} />{offline[n.id] ? 'Saved offline' : 'Recently opened'}</FutKitBadge></div><div className="flex flex-wrap gap-2"><button className={btn} onClick={() => onOpenNote(n)}>Read</button>{offline[n.id] ? <button className={btn} onClick={() => onRemoveNote(n.id)}>Unsave</button> : <button className={btn} disabled={!!saving} onClick={() => void onSaveNote(n)}>{saving === n.id ? 'Saving…' : 'Save offline'}</button>}</div></div>)}
       {!Object.keys(offline).length && !recentNotes.length && <div className="mt-4 rounded-xl bg-soft p-4"><p className="font-bold">No saved or recently opened notes</p><button className={`${btn} mt-2`} onClick={() => onOpenCourse(catalog[0])}>Find study notes</button></div>}
     </article>}
+    {tool === 'Offline library' && <BackupRestore />}
   </>
 }

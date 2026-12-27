@@ -194,7 +194,12 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
               <div key={m.id} className="rounded-xl border border-line bg-soft/40 p-2.5">
                 <p className="text-sm font-extrabold">{m.title}</p>
                 <p className="text-xs text-muted">{m.courses?.code ?? "Course"} · {m.session ?? "No session"} · {m.semester ?? "No semester"} semester · {m.topic ?? "No topic"}</p>
-                <p className="mt-1 text-[11px] font-bold uppercase text-muted">{m.review_status.replace("_", " ")}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <FutKitBadge tone={m.review_status === "rejected" ? "red" : "gold"}>
+                    {m.review_status === "rejected" ? "Rejected" : "Pending verification"}
+                  </FutKitBadge>
+                  <span className="text-[11px] font-bold uppercase text-muted">Not visible to students</span>
+                </div>
                 {m.rejection_note && <p className="mt-1 text-xs text-error-ink">Note: {m.rejection_note}</p>}
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {isAdmin && <button className={`${primary} min-h-9 px-3 text-xs`} disabled={!!busy} onClick={() => void handleReview(m, "verified")}>Verify &amp; publish</button>}
@@ -207,7 +212,22 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
           </div>
         )}
         {isAdmin && published.length > 0 && (
-          <p className="mt-3 text-xs text-muted">{published.length} verified materials published to students.</p>
+          <div className="mt-3 rounded-xl border border-line bg-soft/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold">Published library</h3>
+              <FutKitBadge tone="green"><Icon name="check" size={13} /> {published.length} verified</FutKitBadge>
+            </div>
+            <p className={`mt-1 text-[11px] ${quiet}`}>Verified files are available to students without login.</p>
+            <ul className="mt-2 grid max-h-52 gap-1.5 overflow-y-auto">
+              {published.map(m => (
+                <li key={m.id} className="flex flex-wrap items-center gap-2 text-xs">
+                  <FutKitBadge tone="green"><Icon name="check" size={12} /> Verified</FutKitBadge>
+                  <span className="min-w-0 break-words font-bold">{m.title}</span>
+                  <span className="text-muted">{m.courses?.code ?? ""}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </article>
     </div>
