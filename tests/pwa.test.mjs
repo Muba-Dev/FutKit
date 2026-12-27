@@ -33,3 +33,9 @@ test('course rep migration contains review states and RLS publication guards', a
   assert.match(migration, /review_status/)
   assert.match(migration, /public\.is_admin/)
 })
+
+test('import report does not persist authentication credentials', async () => {
+  const report = await readFile('content/import-report.json', 'utf8')
+  assert.doesNotMatch(report, /adminPassword/)
+  assert.doesNotMatch(report, /Mubarakayo/)
+})

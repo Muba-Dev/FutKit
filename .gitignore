@@ -13,6 +13,9 @@
 .env
 .env*.local
 
+# Supabase CLI
+/supabase/.temp/
+
 # misc
 .DS_Store
 *.pem

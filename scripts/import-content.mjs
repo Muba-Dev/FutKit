@@ -139,16 +139,17 @@ async function main() {
 
   // Create a confirmed admin service account so all uploads have a valid owner.
   const adminEmail = 'admin@futkitstudy.com';
-  const adminPassword = `FutKit-${Date.now().toString(36)}-Admin!`;
+  const adminPassword = env.IMPORT_ADMIN_PASSWORD;
   const users = (await api('/auth/v1/admin/users')).users ?? [];
   let admin = users.find(u => u.email === adminEmail);
   if (!admin) {
+    if (!adminPassword) throw new Error('Set IMPORT_ADMIN_PASSWORD in .env.local before creating the import admin account.');
     admin = await api('/auth/v1/admin/users', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: adminEmail, password: adminPassword, email_confirm: true }),
     });
-    console.log(`Created confirmed admin account: ${adminEmail} (password: ${adminPassword})`);
+    console.log(`Created confirmed admin account: ${adminEmail}`);
   } else {
     console.log(`Using existing admin account: ${adminEmail}`);
   }
@@ -184,7 +185,7 @@ async function main() {
   const courseByCode = new Map(dbCourses.map(c => [c.code, c.id]));
   console.log(`Prepared ${codes.length} courses: ${codes.join(', ')}`);
 
-  const report = { sourceDir, adminEmail, adminPassword, total: detected.length, uploaded: [], failed: [], notes: [] };
+  const report = { sourceDir, adminEmail, total: detected.length, uploaded: [], failed: [], notes: [] };
 
   for (const item of detected) {
     const mime = MIME[extname(item.name).toLowerCase()];
@@ -223,7 +224,6 @@ async function main() {
 
   writeFileSync(join(root, 'content', 'import-report.json'), JSON.stringify(report, null, 2));
   console.log(`\nImport complete: ${report.uploaded.length}/${report.total} uploaded, ${report.failed.length} failed.`);
-  console.log(`Admin login for /admin: ${adminEmail} / ${adminPassword}`);
   if (report.notes.length) console.log('Review notes:\n - ' + report.notes.join('\n - '));
 }
 
