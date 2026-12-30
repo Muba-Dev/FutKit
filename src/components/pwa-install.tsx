@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -15,6 +16,7 @@ function isStandalone() {
 const bannerClass = "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom)+0.5rem)] left-1/2 z-[60] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-indigo-300/40 bg-[#1e1b4b] p-3 text-white shadow-xl md:bottom-5 md:left-auto md:right-5 md:translate-x-0";
 
 export function PwaInstall() {
+  const pathname = usePathname();
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -69,6 +71,8 @@ export function PwaInstall() {
       window.removeEventListener("appinstalled", onInstalled);
     };
   }, []);
+
+  if (pathname?.startsWith("/cbt/")) return null;
 
   if (installed || dismissed) {
     if (!updateReady || updateDismissed) return null;

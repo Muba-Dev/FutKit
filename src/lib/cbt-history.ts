@@ -4,6 +4,7 @@ export const MAX_ATTEMPT_HISTORY = 30;
 export type TopicScore = { topic: string; correct: number; total: number; percent: number };
 export type AttemptRecord = {
   at: string;
+  courseCode?: string;
   mode: string;
   score: number;
   total: number;

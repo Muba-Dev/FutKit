@@ -59,13 +59,19 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [dialog, setDialog] = useState<'profile' | 'notes' | 'setup' | 'submit' | null>(null)
   const [mode, setMode] = useState(restored.run?.mode ?? 'Practice mode')
   const [setupMode, setSetupMode] = useState('Practice mode')
-  const [size, setSize] = useState('3')
+  const [showFeedback, setShowFeedback] = useState(restored.run?.showFeedback ?? true)
+  const [size, setSize] = useState('40')
   const [stage, setStage] = useState<'intro' | 'active' | 'results'>(restored.run?.stage ?? 'intro')
-  const [test, setTest] = useState<Question[]>(() => restored.run?.items.map(i => questions[i]) ?? questions)
+  const [test, setTest] = useState<Question[]>(() => {
+    const restoredItems = restored.run?.items.map(i => questions[i]).filter((q): q is Question => Boolean(q))
+    if (restoredItems?.length) return restoredItems
+    return questions.filter(q => (q.courseCode ?? 'MTH101') === 'MTH101')
+  })
   const [idx, setIdx] = useState(restored.run?.idx ?? 0)
   const [answers, setAnswers] = useState<Record<number, number>>(restored.run?.answers ?? {})
   const [flags, setFlags] = useState<number[]>(restored.run?.flags ?? [])
   const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)))
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [attempts, setAttempts] = useState(restored.attempts)
   const [cbtHistory, setCbtHistory] = useState<AttemptRecord[]>(readCbtHistory)
   const [autoSubmitted, setAutoSubmitted] = useState(false)
@@ -104,7 +110,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     (filter.level === 'All levels' || c.level === filter.level) &&
     (filter.semester === 'All semesters' || c.semester === filter.semester)
   ))
-  const topicScores = useMemo(() => aggregateTopicScores(cbtHistory), [cbtHistory])
+  const topicScores = useMemo(() => aggregateTopicScores(cbtHistory.filter(h => !h.courseCode || h.courseCode === course.code)), [cbtHistory, course.code])
   const weakTopics = topicScores.filter(t => t.percent < 70).slice(0, 3)
 
   function navigate(to: Screen, scroll = true) {
@@ -142,19 +148,26 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     return () => window.clearInterval(timer)
   }, [stage, mode])
   useEffect(() => {
+    if (screen !== 'cbt' || stage !== 'active' || mode !== 'Practice mode') return
+    const timer = window.setInterval(() => setElapsedSeconds(value => value + 1), 1000)
+    return () => window.clearInterval(timer)
+  }, [screen, stage, mode])
+  useEffect(() => {
     if (stage === 'active' && mode === 'Exam mode' && seconds === 0 && !completed.current) finishTest(true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seconds, stage, mode])
   useEffect(() => {
     if (stage === 'intro' || sampleReview.current) return
-    const snapshot: CbtSnapshot = { run: { items: test.map(item => questions.indexOf(item)), idx, answers, flags, mode, deadline: deadline.current, stage }, attempts }
+    const snapshot: CbtSnapshot = { run: { items: test.map(item => questions.indexOf(item)), idx, answers, flags, mode, showFeedback, deadline: deadline.current, stage }, attempts }
     setCbtError(saveLocal('cbt', snapshot))
-  }, [test, idx, answers, flags, mode, stage, attempts])
+  }, [test, idx, answers, flags, mode, showFeedback, stage, attempts])
 
+  function courseQuestions(code = course.code) { return questions.filter(q => (q.courseCode ?? 'MTH101') === code) }
   function start(items: Question[], nextMode = setupMode) {
+    if (!items.length) return
     completed.current = false; sampleReview.current = false; setAutoSubmitted(false)
     deadline.current = Date.now() + items.length * 60000
-    setMode(nextMode); setTest(items); setIdx(0); setAnswers({}); setFlags([])
+    setMode(nextMode); setTest(items); setIdx(0); setAnswers({}); setFlags([]); setElapsedSeconds(0)
     setSeconds(items.length * 60); setDialog(null); setStage('active'); navigate('cbt')
   }
   function updateMistakeBank() {
@@ -180,6 +193,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     if (sampleReview.current) return
     const record: AttemptRecord = {
       at: new Date().toISOString(),
+      courseCode: course.code,
       mode,
       score,
       total: test.length,
@@ -202,8 +216,29 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     setDialog(null)
     setJump(true)
   }
+  function requestFinish() {
+    const unanswered = test.length - Object.keys(answers).length
+    if (unanswered > 0 || flags.length > 0) {
+      setDialog('submit')
+      return
+    }
+    finishTest(false)
+  }
   function review() {
-    if (stage === 'intro') { sampleReview.current = true; setTest(questions); setIdx(0); setAnswers({ 0: 2, 1: 0, 2: 3 }); setStage('results') }
+    if (stage === 'intro') {
+      const pool = courseQuestions()
+      const sample = pool.slice(0, Math.min(3, pool.length))
+      if (!sample.length) { navigate('cbt'); return }
+      sampleReview.current = true
+      setTest(sample)
+      setIdx(0)
+      const demoAnswers = sample.reduce<Record<number, number>>((acc, item, i) => {
+        acc[i] = i === 0 ? item.answer : (item.answer === 0 ? 1 : 0)
+        return acc
+      }, {})
+      setAnswers(demoAnswers)
+      setStage('results')
+    }
     navigate('cbt')
   }
   function openCourse(c: Course, t = 0) { setCourse(c); setTab(t); navigate('course') }
@@ -235,15 +270,18 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   function toggle(list: string[], item: string, set: (s: string[]) => void) { set(list.includes(item) ? list.filter(x => x !== item) : [...list, item]) }
   function selectTool(next: 'CGPA calculator' | 'Offline library', scroll = true) { setTool(next); navigate('tools', scroll) }
   function retakeMissed() {
-    const items = mistakeBank.map(entry => entry.question).slice(0, 5)
+    const items = mistakeBank.map(entry => entry.question).filter(q => (q.courseCode ?? 'MTH101') === course.code).slice(0, 5)
     if (items.length) start(items, 'Practice mode')
   }
   function fixWeakTopic(topic: string) {
-    const note = notes.find(item => item.topic === topic) ?? notes.find(item => item.id === 'limits') ?? notes[0]
+    const note = notes.find(item => item.topic === topic && (item.courseCode ?? 'MTH101') === course.code)
+      ?? notes.find(item => item.topic === topic)
+      ?? notes.find(item => (item.courseCode ?? 'MTH101') === course.code)
+      ?? notes[0]
     openNote(note)
-    const pool = questions.filter(item => item.topic === topic)
-    const base = pool.length ? pool : questions
-    const drill = Array.from({ length: 5 }, (_, i) => base[i % base.length])
+    const pool = courseQuestions().filter(item => item.topic === topic)
+    const base = pool.length ? pool : courseQuestions()
+    const drill = Array.from({ length: Math.min(5, Math.max(base.length, 1)) }, (_, i) => base[i % base.length]).filter(Boolean)
     start(drill, 'Practice mode')
   }
   function resumeFile(target: ResumeTarget) {
@@ -255,11 +293,15 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const renderDialog = (): ReactNode => {
     if (dialog === 'profile') return <ProfileSwitcher profile={profile} close={() => setDialog(null)} apply={next => { setProfile(next); setProfileError(saveLocal('profile', next)); setDialog(null); navigate('hub') }} />
     if (dialog === 'notes') return <Modal title={lastNote.title} close={() => setDialog(null)}><p className="mb-3 font-mono text-sm font-bold">{lastNote.courseCode ?? 'MTH101'} · {lastNote.week}</p><p className="whitespace-pre-line text-sm leading-7">{offline[lastNote.id] ?? lastNote.body}</p></Modal>
-    if (dialog === 'setup') return <Modal title="Set up your CBT" close={() => setDialog(null)}><CbtSetupBody setupMode={setupMode} onModeChange={setSetupMode} size={size} onSizeChange={setSize} onStart={() => {
+    if (dialog === 'setup') return <Modal title={`Set up ${course.code} CBT`} close={() => setDialog(null)}><CbtSetupBody setupMode={setupMode} onModeChange={setSetupMode} size={size} onSizeChange={setSize} showFeedback={showFeedback} onShowFeedbackChange={setShowFeedback} maxQuestions={Math.max(1, courseQuestions().length)} onStart={() => {
       if (setupMode === 'Retake missed questions') retakeMissed()
-      else start(questions.slice(0, Number(size)), setupMode)
+      else {
+        const pool = courseQuestions()
+        const count = Math.max(1, Math.min(Number(size) || pool.length, pool.length || 1))
+        start(pool.slice(0, count), setupMode)
+      }
     }} /></Modal>
-    if (dialog === 'submit') return <Modal title={mode === 'Exam mode' ? 'Submit your exam?' : 'Submit your test?'} close={() => setDialog(null)}><CbtSubmitBody unanswered={test.length - Object.keys(answers).length} examMode={mode === 'Exam mode'} onBack={() => setDialog(null)} onSubmit={() => finishTest(false)} /></Modal>
+    if (dialog === 'submit') return <Modal title={mode === 'Exam mode' ? 'Submit your exam?' : 'Submit your test?'} close={() => setDialog(null)}><CbtSubmitBody unanswered={test.length - Object.keys(answers).length} flagged={flags.length} examMode={mode === 'Exam mode'} onBack={() => setDialog(null)} onSubmit={() => finishTest(false)} /></Modal>
     return null
   }
 
@@ -280,7 +322,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
 
       {screen === 'course' && <CourseDetailScreen catalog={catalog} liveMaterials={live.materials.filter(m => m.courses?.code === course.code)} course={course} tab={tab} onTabChange={setTab} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} onBrowse={browse} />}
 
-      {screen === 'cbt' && <CbtScreen stage={stage} mode={mode} seconds={seconds} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.length} history={cbtHistory} topicScores={topicScores} autoSubmitted={autoSubmitted} onConfigure={() => setDialog('setup')} onFinish={() => setDialog('submit')} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : setDialog('submit')} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
+      {screen === 'cbt' && <CbtScreen courseCode={course.code} courseTitle={course.title} questionCount={courseQuestions().length} availableCourses={catalog.map(c => ({ code: c.code, title: c.title, cbt: c.cbt }))} onSelectCourse={code => { const found = catalog.find(c => c.code === code); if (found) { setCourse(found); setStage('intro'); setDialog(null); navigate('cbt'); router.push(`/cbt/${found.code.toLowerCase()}`) } }} stage={stage} mode={mode} seconds={seconds} elapsedSeconds={elapsedSeconds} showFeedback={showFeedback} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.filter(e => (e.question.courseCode ?? 'MTH101') === course.code).length} history={cbtHistory.filter(h => !h.courseCode || h.courseCode === course.code)} topicScores={topicScores} autoSubmitted={autoSubmitted} onConfigure={() => setDialog('setup')} onFinish={requestFinish} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : requestFinish()} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
 
       {screen === 'tools' && <ToolsScreen catalog={catalog} tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
 

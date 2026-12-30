@@ -1,0 +1,114 @@
+[
+  {
+    "topic": "Operating Systems",
+    "prompt": "A student opens a browser and a spreadsheet at the same time. Which software layer coordinates their use of memory and processor time?",
+    "options": [
+      "The operating system",
+      "A spreadsheet formula",
+      "A keyboard driver by itself",
+      "A file extension"
+    ],
+    "answer": 0,
+    "explanation": "The operating system manages system resources and provides services that allow multiple applications to run.",
+    "difficulty": "medium",
+    "sourcePage": 8
+  },
+  {
+    "topic": "Computer Hardware",
+    "prompt": "A processor must compare two values and determine whether they are equal. Which CPU unit performs this logical operation?",
+    "options": [
+      "The arithmetic logic unit",
+      "The control bus",
+      "The power supply",
+      "The optical drive"
+    ],
+    "answer": 0,
+    "explanation": "The arithmetic logic unit performs arithmetic operations and logical comparisons within the CPU.",
+    "difficulty": "medium",
+    "sourcePage": 7
+  },
+  {
+    "topic": "Memory",
+    "prompt": "A computer loses unsaved work when power is removed, but its startup instructions remain available after restart. Which pairing best describes the two storage roles?",
+    "options": [
+      "RAM for temporary work; ROM for persistent startup instructions",
+      "ROM for temporary work; RAM for persistent startup instructions",
+      "Both roles are performed only by cache memory",
+      "Both roles are performed only by an output device"
+    ],
+    "answer": 0,
+    "explanation": "RAM is volatile working memory, while ROM retains stored instructions without power.",
+    "difficulty": "medium",
+    "sourcePage": 6
+  },
+  {
+    "topic": "Input and Output",
+    "prompt": "In a library self-checkout station, a barcode reader sends a book's code into the computer. What role is the reader performing?",
+    "options": [
+      "Input",
+      "Output",
+      "Long-term storage",
+      "Processing"
+    ],
+    "answer": 0,
+    "explanation": "An input device supplies data to a computer for processing.",
+    "difficulty": "easy",
+    "sourcePage": 7
+  },
+  {
+    "topic": "Binary Number System",
+    "prompt": "What is the decimal value of the binary number 111010₂?",
+    "options": [
+      "54",
+      "56",
+      "58",
+      "60"
+    ],
+    "answer": 2,
+    "explanation": "Using place values, 111010₂ = 32 + 16 + 8 + 2 = 58.",
+    "difficulty": "medium",
+    "sourcePage": 14
+  },
+  {
+    "topic": "Binary Number System",
+    "prompt": "Which binary numeral represents the decimal value 75?",
+    "options": [
+      "1001011₂",
+      "1001101₂",
+      "1010011₂",
+      "1100101₂"
+    ],
+    "answer": 0,
+    "explanation": "75 = 64 + 8 + 2 + 1, so its binary representation is 1001011₂.",
+    "difficulty": "medium",
+    "sourcePage": 15
+  },
+  {
+    "topic": "Binary Arithmetic",
+    "prompt": "What is the result of adding 1011₂ and 0101₂?",
+    "options": [
+      "10000₂",
+      "11000₂",
+      "10100₂",
+      "11110₂"
+    ],
+    "answer": 0,
+    "explanation": "1011₂ is 11 and 0101₂ is 5; their sum is 16, which is 10000₂.",
+    "difficulty": "hard",
+    "sourcePage": 16
+  },
+  {
+    "topic": "Software",
+    "prompt": "A word processor is installed to help a user create documents. How is this program classified?",
+    "options": [
+      "Application software",
+      "A physical input device",
+      "Read-only memory",
+      "A processor register"
+    ],
+    "answer": 0,
+    "explanation": "Application software is designed to help users perform tasks such as creating and editing documents.",
+    "difficulty": "easy",
+    "sourcePage": 5
+  }
+]

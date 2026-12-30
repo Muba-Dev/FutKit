@@ -109,9 +109,35 @@ create table if not exists public.cbt_questions (
   correct_option int not null check (correct_option between 0 and 3),
   explanation_latex text,
   difficulty text default 'medium',
+  source_material_id uuid references public.materials(id) on delete restrict,
+  source_page integer check (source_page is null or source_page > 0),
   verified boolean not null default false,
   verified_by uuid references public.profiles(id),
   uploaded_by uuid references public.profiles(id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.cbt_course_blueprints (
+  course_id uuid primary key references public.courses(id) on delete cascade,
+  question_count integer not null check (question_count between 1 and 200),
+  time_limit_minutes integer not null check (time_limit_minutes between 1 and 300),
+  shuffle_questions boolean not null default true,
+  shuffle_options boolean not null default false,
+  updated_by uuid references public.profiles(id),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.cbt_question_reports (
+  id uuid primary key default gen_random_uuid(),
+  question_id uuid not null references public.cbt_questions(id) on delete cascade,
+  reporter_id uuid not null references public.profiles(id) on delete cascade,
+  reason text not null check (reason in ('answer_key', 'question_text', 'options', 'explanation', 'other')),
+  details text check (details is null or length(details) <= 1200),
+  status text not null default 'open' check (status in ('open', 'resolved', 'dismissed')),
+  admin_note text check (admin_note is null or length(admin_note) <= 1200),
+  reviewed_by uuid references public.profiles(id),
+  reviewed_at timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -123,6 +149,7 @@ create table if not exists public.cbt_attempts (
   score int,
   total int,
   answers_json jsonb,
+  random_seed text,
   created_at timestamptz not null default now()
 );
 
@@ -138,6 +165,10 @@ create table if not exists public.gpa_snapshots (
 create index if not exists materials_course_verified_idx on public.materials (course_id, verified, created_at desc);
 create index if not exists materials_uploaded_by_idx on public.materials (uploaded_by);
 create index if not exists cbt_questions_course_verified_idx on public.cbt_questions (course_id, verified);
+create index if not exists cbt_question_reports_open_idx on public.cbt_question_reports (status, created_at desc);
+create index if not exists cbt_question_reports_question_idx on public.cbt_question_reports (question_id, created_at desc);
+create unique index if not exists cbt_question_reports_one_open_per_user_idx
+  on public.cbt_question_reports (question_id, reporter_id) where status = 'open';
 create index if not exists cbt_attempts_user_idx on public.cbt_attempts (user_id, created_at desc);
 
 -- Explicit privileges (RLS below decides what each role can actually see/write)
@@ -147,9 +178,13 @@ grant select on
   public.schools, public.departments, public.courses,
   public.profiles, public.materials, public.cbt_questions
 to anon, authenticated;
+grant select on public.cbt_course_blueprints to anon, authenticated;
 grant select, insert, update, delete on
-  public.profiles, public.materials, public.cbt_questions, public.cbt_attempts, public.gpa_snapshots
+  public.profiles, public.materials, public.cbt_questions, public.cbt_attempts, public.gpa_snapshots,
+  public.cbt_course_blueprints
 to authenticated;
+grant select, insert, update on public.cbt_question_reports to authenticated;
+grant all on public.cbt_course_blueprints, public.cbt_question_reports to service_role;
 grant insert, update, delete on public.schools, public.departments, public.courses to authenticated;
 grant select on public.profiles to anon;
 
@@ -160,6 +195,8 @@ alter table public.profiles enable row level security;
 alter table public.courses enable row level security;
 alter table public.materials enable row level security;
 alter table public.cbt_questions enable row level security;
+alter table public.cbt_course_blueprints enable row level security;
+alter table public.cbt_question_reports enable row level security;
 alter table public.cbt_attempts enable row level security;
 alter table public.gpa_snapshots enable row level security;
 
@@ -207,7 +244,19 @@ create policy "rep update own drafts" on public.materials for update
 drop policy if exists "admin review materials" on public.materials;
 create policy "admin review materials" on public.materials for update
   using (public.is_admin())
-  with check (public.is_admin());
+  with check (
+    public.is_admin()
+    and not exists (
+      select 1 from public.cbt_questions q
+      where q.source_material_id = materials.id
+        and q.verified = true
+        and (
+          not materials.verified
+          or materials.review_status <> 'verified'
+          or materials.course_id <> q.course_id
+        )
+    )
+  );
 
 drop policy if exists "delete own drafts or admin" on public.materials;
 create policy "delete own drafts or admin" on public.materials for delete
@@ -218,10 +267,67 @@ drop policy if exists "public read cbt questions" on public.cbt_questions;
 create policy "public read cbt questions" on public.cbt_questions for select
   using (verified or uploaded_by = auth.uid() or public.is_admin());
 drop policy if exists "rep admin insert cbt questions" on public.cbt_questions;
-create policy "rep admin insert cbt questions" on public.cbt_questions for insert
-  with check (public.is_admin() and uploaded_by = auth.uid() and verified = false);
+drop policy if exists "admin create source-backed cbt drafts" on public.cbt_questions;
+create policy "admin create source-backed cbt drafts" on public.cbt_questions for insert
+  with check (
+    public.is_admin()
+    and uploaded_by = auth.uid()
+    and verified = false
+    and source_material_id is not null
+    and exists (
+      select 1 from public.materials m
+      where m.id = source_material_id
+        and m.course_id = cbt_questions.course_id
+        and m.verified = true
+        and m.review_status = 'verified'
+    )
+  );
 drop policy if exists "admin verify cbt questions" on public.cbt_questions;
-create policy "admin verify cbt questions" on public.cbt_questions for update
+drop policy if exists "admin verify source-backed cbt questions" on public.cbt_questions;
+create policy "admin verify source-backed cbt questions" on public.cbt_questions for update
+  using (public.is_admin())
+  with check (
+    public.is_admin()
+    and (
+      not verified
+      or (
+        source_material_id is not null
+        and exists (
+          select 1 from public.materials m
+          where m.id = source_material_id
+            and m.course_id = cbt_questions.course_id
+            and m.verified = true
+            and m.review_status = 'verified'
+        )
+      )
+    )
+  );
+drop policy if exists "admin delete cbt question drafts" on public.cbt_questions;
+create policy "admin delete cbt question drafts" on public.cbt_questions for delete
+  using (public.is_admin() and verified = false);
+
+drop policy if exists "public read cbt course blueprints" on public.cbt_course_blueprints;
+create policy "public read cbt course blueprints" on public.cbt_course_blueprints for select
+  using (true);
+drop policy if exists "admin manage cbt course blueprints" on public.cbt_course_blueprints;
+create policy "admin manage cbt course blueprints" on public.cbt_course_blueprints for all
+  using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "read own or admin cbt question reports" on public.cbt_question_reports;
+create policy "read own or admin cbt question reports" on public.cbt_question_reports for select
+  using (reporter_id = auth.uid() or public.is_admin());
+drop policy if exists "students report cbt questions" on public.cbt_question_reports;
+create policy "students report cbt questions" on public.cbt_question_reports for insert
+  with check (
+    reporter_id = auth.uid()
+    and status = 'open'
+    and exists (
+      select 1 from public.cbt_questions q
+      where q.id = question_id and q.verified = true
+    )
+  );
+drop policy if exists "admin review cbt question reports" on public.cbt_question_reports;
+create policy "admin review cbt question reports" on public.cbt_question_reports for update
   using (public.is_admin()) with check (public.is_admin());
 
 -- Attempts: user owns their attempts

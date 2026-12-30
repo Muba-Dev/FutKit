@@ -18,7 +18,7 @@ Student / Admin browser or installed PWA
         └── Service worker: app shell and explicitly saved study files
                  │
                  ├── Supabase Auth: identity and session
-                 ├── PostgreSQL: profiles, course catalog, materials, progress
+                 ├── PostgreSQL: profiles, course catalog, materials, CBT banks, attempts
                  └── Private Storage: source files; never public bucket URLs
 
 Admin-only server paths
@@ -29,6 +29,8 @@ Admin-only server paths
 - **Presentation:** `src/app/` owns route entry points; `src/components/features/` owns domain screens; `src/components/layout/` owns shared navigation and shell. The same compact four-item navigation is used on small screens and expands to labeled navigation at desktop widths.
 - **Application services:** `src/hooks/` coordinates client session and live data; `src/lib/supabase/queries.ts` contains browser-side catalog and resource operations. UI role checks improve navigation, but are never treated as authorization.
 - **Identity and authorization:** Supabase Auth identifies the user. `public.profiles.role` is the authorization source; PostgreSQL row-level security (RLS) is the enforcement layer for catalog, profile, material, CBT and storage operations.
+- **CBT content pipeline:** the admin console imports original question JSON against a verified same-course material, previews it privately, and publishes only after admin verification. A reusable course-scoped loader prefers verified Supabase rows and explicitly reports when it falls back to local starter questions.
+- **Exam configuration:** `public.cbt_course_blueprints` stores admin-managed course counts, time limits, and shuffle settings. The seeded shuffle helper returns its seed for the active attempt to persist; draft content is not treated as verified.
 - **Privileged server operations:** the Supabase service-role key is server-only. Admin API routes first validate the request's Supabase session and current profile role, then perform the narrowly scoped privileged operation. Never prefix this key with `NEXT_PUBLIC_` or import `src/lib/supabase/admin.ts` into a client component.
 - **Offline behavior:** the service worker caches the app shell and static assets. Study files are cached only through the explicit Save offline flow; offline copies do not grant access to new private resources.
 
@@ -50,7 +52,9 @@ Admin-only server paths
 ## Project structure
 - `src/app/` — App Router pages (`/`, `/hub`, `/courses`, `/courses/[code]`, `/courses/[code]/read/[id]`, `/cbt/[code]`, `/tools`, `/library`, `/admin`) and `/api/materials/[id]/view` + `/api/materials/[id]/download`
 - `src/app/api/admin/users/` — server-verified administrator account listing and role assignment
-- `src/components/features/` — home, hub, courses, CBT, tools (including `gpa/`), auth, admin
+- `src/components/features/` — home, hub, courses, CBT, tools (including `gpa/`), auth, admin question authoring/review
+- `src/lib/cbt/question-bank.ts` + `src/hooks/use-cbt-question-bank.ts` — import validation, seeded exam preparation, verified question loading, and local fallback
+- `content/cbt-drafts/` — source-cited COS101/GST111 question drafts for admin preview; not published or marked verified
 - `src/config/grading.ts` — **single source of truth** for FUTMINNA 5.00 grading rules, indicative classification bands, score ranges, carryover/retake placeholder policy
 - `src/lib/gpa.ts` + `src/hooks/use-gpa-calculator.ts` — GPA/CGPA/predictor formulas and per-profile localStorage persistence
 - `src/lib/supabase/` — browser/server clients, config guard, Auth and material queries
@@ -69,7 +73,7 @@ Admin-only server paths
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — publishable/anon key (safe for browser)
    - `SUPABASE_SERVICE_ROLE_KEY` — required for admin account management; server-only (never exposed to browser)
 3. In Supabase SQL Editor, run `supabase/schema.sql`, then `supabase/grants.sql` if PostgREST reports `permission denied for table ...`.
-4. For an existing installation, run `supabase/migrations/20261229_admin_only_resource_access.sql` after the course review migration. New installations can use the final policies in `supabase/schema.sql`.
+4. For an existing installation, run `supabase/migrations/20261229_admin_only_resource_access.sql` after the course review migration, then `supabase/migrations/20261230_cbt_question_pipeline.sql`. New installations can use the final policies and tables in `supabase/schema.sql`.
 5. Configure `SUPABASE_SERVICE_ROLE_KEY` on the server to enable admin account management. It is not needed in browser code.
 6. Create the first admin account in Supabase Auth, then grant the administrator role to that trusted user's profile from the Supabase SQL Editor:
    ```sql
@@ -94,6 +98,9 @@ Admin-only server paths
 - `rep`: retained as a legacy role for existing accounts; it does not grant upload, publication, or admin-console access.
 - `admin`: uploads, verifies, rejects, publishes, and deletes resources; may grant or remove administrator access from other accounts.
 - Resource upload requires both authenticated admin identity and `public.is_admin()` in the database/storage policies. New records are not visible to students until verified.
+- CBT question drafts require a verified source material for the same course; only admins can create, delete, or publish them. RLS rechecks the source/course match and source verification when a question is published. Students can report issues on verified questions; those reports are private to the reporter and administrators.
+- Course CBT blueprints are public-read/admin-write. If no approved blueprint exists, clients should not claim a course-specific official exam duration; the local starter bank remains available offline.
+- The question loader, exam-preparation helper, and student report button are reusable integration points. The active CBT screen must connect them to its attempt state before database banks, course blueprints, source links, and reports are live in the student flow.
 - `/api/materials/[id]/download` issues short-lived signed URLs only for verified materials (or the owner/admin).
 - `/api/materials/[id]/view` streams the same files inline (`Content-Disposition: inline`, Range support) for `/courses/[code]/read/[id]`: PDF.js renders PDFs page-by-page with zoom, search, and `?page=N` deep links; `.docx` is rendered inline with Mammoth and `.pptx` slide text with JSZip (no Python or external viewer needed). "Save offline" caches the full file in the Cache API/service worker, separate from "Read online" and "Download".
 - `/api/admin/users` checks the caller's current admin role before using the server-only Supabase service role to list account emails and update profile roles; it prevents self-demotion and removal of the final admin.

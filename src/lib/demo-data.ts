@@ -4,7 +4,7 @@ export type Course = { code: string; title: string; units: number; level: string
 export type Note = { id: string; courseCode?: string; topic?: string; title: string; week: string; body: string }
 export type Question = { id?: string; courseCode?: string; topic: string; prompt: string; options: string[]; answer: number; explain: string }
 export type MistakeBankEntry = { question: Question; streak: number }
-export type CbtRun = { items: number[]; idx: number; answers: Record<number, number>; flags: number[]; mode: string; deadline: number; stage: 'active' | 'results' }
+export type CbtRun = { items: number[]; idx: number; answers: Record<number, number>; flags: number[]; mode: string; showFeedback?: boolean; deadline: number; stage: 'active' | 'results' }
 export type CbtSnapshot = { run: CbtRun | null; attempts: number[] }
 
 export const screens = [

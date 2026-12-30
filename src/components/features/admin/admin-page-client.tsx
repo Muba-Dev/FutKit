@@ -4,6 +4,7 @@ import { btn, card, quiet } from "@/lib/ui-styles";
 import { useAuth } from "@/hooks/use-auth";
 import { AuthPanel } from "@/components/features/auth/auth-panel";
 import { SupabaseAdminPortal } from "@/components/features/admin/supabase-admin-portal";
+import { CbtQuestionBankAdmin } from "@/components/features/admin/cbt-question-bank-admin";
 import { UserAccessManager } from "@/components/features/admin/user-access-manager";
 
 export function AdminPageClient() {
@@ -55,6 +56,7 @@ export function AdminPageClient() {
       ) : (
         <div className="grid gap-4">
           <SupabaseAdminPortal auth={auth} />
+          <CbtQuestionBankAdmin auth={auth} />
           <UserAccessManager currentUserId={auth.userId} />
         </div>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from 'react'
 import { Icon } from '@/components/icons'
 import { ScreenHeading } from '@/components/layout/screen-heading'
 import { FutKitBadge } from '@/components/ui/futkit-badge'
@@ -20,9 +21,16 @@ function ScoreRow({ entry, cumulative }: { entry: TopicScore; cumulative?: boole
 }
 
 export function CbtScreen({
+  courseCode,
+  courseTitle,
+  questionCount,
+  availableCourses,
+  onSelectCourse,
   stage,
   mode,
   seconds,
+  elapsedSeconds,
+  showFeedback,
   test,
   idx,
   answers,
@@ -47,9 +55,16 @@ export function CbtScreen({
   topicScores = [],
   autoSubmitted = false,
 }: {
+  courseCode: string
+  courseTitle: string
+  questionCount: number
+  availableCourses: Array<{ code: string; title: string; cbt: boolean }>
+  onSelectCourse: (code: string) => void
   stage: 'intro' | 'active' | 'results'
   mode: string
   seconds: number
+  elapsedSeconds: number
+  showFeedback: boolean
   test: Question[]
   idx: number
   answers: Record<number, number>
@@ -74,9 +89,64 @@ export function CbtScreen({
   topicScores?: TopicScore[]
   autoSubmitted?: boolean
 }) {
+  useEffect(() => {
+    if (stage !== 'active') return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.closest('input, textarea, select, [contenteditable="true"], dialog[open]')
+      )) return
+
+      const key = event.key.toLowerCase()
+      if (/^[1-4]$/.test(key) || /^[a-d]$/.test(key)) {
+        const optionIndex = /^[1-4]$/.test(key) ? Number(key) - 1 : key.charCodeAt(0) - 97
+        if (optionIndex < test[idx]?.options.length) {
+          event.preventDefault()
+          onSelectAnswer(optionIndex)
+        }
+      } else if (key === 'f') {
+        event.preventDefault()
+        onToggleFlag()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        if (idx > 0) onPrevious()
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        onNext()
+      } else if (event.key === 'Enter' && answers[idx] !== undefined) {
+        if (target instanceof HTMLElement && target.closest('button, a')) return
+        event.preventDefault()
+        onNext()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [stage, test, idx, answers, onSelectAnswer, onToggleFlag, onPrevious, onNext])
+
   if (stage === 'intro') return <>
-    <ScreenHeading label="CBT simulator" title="Practice for MTH101" desc="Choose instant feedback or a timed exam with no immediate answers." />
-    <article className={card}><h3 className="font-extrabold">Elementary Mathematics I</h3><p className={`my-2 ${quiet}`}>Starter questions · Topic-tagged for weak-topic diagnosis</p><div className="flex flex-wrap gap-2"><button className={primary} onClick={onConfigure}>Configure test <Icon name="arrow" size={16} /></button>{mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}{history.length > 0 && <button className={btn} onClick={onReview}>View last results</button>}</div></article>
+    <ScreenHeading label="CBT simulator" title={`Practice for ${courseCode}`} desc="Choose instant feedback or a timed exam with no immediate answers. Built for FUTMINNA 100L courses." />
+    <article className={card}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-extrabold">{courseTitle}</h3>
+          <p className={`my-2 ${quiet}`}>{questionCount} starter question{questionCount === 1 ? '' : 's'} · Topic-tagged for weak-topic diagnosis · 100L focus</p>
+        </div>
+        <label className="grid gap-1 text-xs font-bold text-muted">
+          Course
+          <select className="min-h-10 rounded-xl border border-line bg-paper px-3 text-sm font-semibold text-ink" value={courseCode} onChange={e => onSelectCourse(e.target.value)}>
+            {availableCourses.filter(c => c.cbt).map(c => <option key={c.code} value={c.code}>{c.code} · {c.title}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button className={primary} disabled={questionCount === 0} onClick={onConfigure}>Configure test <Icon name="arrow" size={16} /></button>
+        {mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}
+        {history.length > 0 && <button className={btn} onClick={onReview}>View last results</button>}
+      </div>
+      {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No CBT questions are available for this course yet. Select another 100L course or check back after admin publishes verified questions.</p>}
+    </article>
     {topicScores.length > 0 && <article className={`${card} mt-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Topic scorecard</h3><FutKitBadge tone="neutral">{history.length} recorded {history.length === 1 ? 'attempt' : 'attempts'}</FutKitBadge></div>
       <p className={`mb-2 ${quiet}`}>Accuracy across your recent CBT attempts. Weak topics are listed first.</p>
@@ -88,15 +158,53 @@ export function CbtScreen({
   if (stage === 'active') {
     const q = test[idx]
     const exam = mode === 'Exam mode'
+    const answeredCount = Object.keys(answers).length
+    const progress = test.length ? Math.round(answeredCount / test.length * 100) : 0
+    const displaySeconds = exam ? seconds : elapsedSeconds
     return <>
-      <div className={`${card} sticky top-0 z-20 mb-4 flex flex-wrap items-center justify-between gap-2`}><span className={tag}>MTH101 · {mode}</span>{exam && <span role="timer" className={`flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-sm font-bold ${seconds <= 30 ? 'bg-error text-error-ink' : 'bg-warm text-warm-ink'}`} aria-label={`${seconds} seconds remaining`}><Icon name="clock" size={16} />{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>}<button className={btn} onClick={onFinish}>Finish test</button></div>
+      <header className={`${card} sticky top-0 z-20 mb-4`}>
+        <div className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="min-w-0">
+            <span className={tag}>{courseCode} · {mode}</span>
+            <p className={`mt-1 text-xs ${quiet}`}>Question {idx + 1} of {test.length}</p>
+          </div>
+          <span
+            role="timer"
+            className={`flex w-fit items-center gap-1.5 rounded-full px-3 py-2 font-mono text-sm font-bold ${exam && seconds <= 30 ? 'bg-error text-error-ink' : 'bg-soft text-ink'}`}
+            aria-label={exam ? `${seconds} seconds remaining` : `${elapsedSeconds} seconds elapsed`}
+          >
+            <Icon name="clock" size={16} />
+            {exam ? 'Left' : 'Elapsed'} {Math.floor(displaySeconds / 60)}:{String(displaySeconds % 60).padStart(2, '0')}
+          </span>
+          <button className={`${btn} sm:justify-self-end`} onClick={onFinish}>Finish test</button>
+        </div>
+        <div className="mt-3">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-bold">
+            <span role="status">{answeredCount}/{test.length} answered · {flags.length} flagged</span>
+            <span className={quiet}>{progress}% complete</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-soft" role="progressbar" aria-label="Test completion" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-brand-active transition-[width]" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
+      </header>
       {exam && <p role="status" className="mb-3 flex items-center gap-2 rounded-xl border border-gold/50 bg-warm px-3 py-2 text-xs font-bold text-warm-ink"><Icon name="clock" size={16} /> Exam mode: 1 minute per question, no instant feedback, and automatic submission at 0:00. The timer keeps running even if you close this tab.</p>}
-      <div className="grid items-start gap-3 @min-[670px]:grid-cols-[minmax(0,1fr)_205px]">
-        <article className={card}><p className={quiet}>Question {idx + 1} of {test.length} · {q.topic}</p><h1 className="my-3 text-xl font-extrabold">{q.prompt}</h1>{q.topic === 'Limits' && <div className="mb-4 flex items-center justify-center gap-3 rounded-xl bg-soft p-4 font-serif text-xl" role="img" aria-label="Limit as x approaches 2 of x squared minus 4 divided by x minus 2"><span aria-hidden="true" className="grid text-center leading-none">lim<span className="text-sm">x → 2</span></span><span aria-hidden="true" className="grid text-center"><span className="border-b px-2">x² − 4</span><span>x − 2</span></span></div>}<div role="group" aria-label="Answer options" className="grid gap-2">{q.options.map((o, i) => { const selected = answers[idx] === i; return <button key={o} aria-pressed={selected} className={`${btn} min-h-13 justify-start text-left ${selected ? 'border-ink bg-soft ring-1 ring-ink' : ''}`} onClick={() => onSelectAnswer(i)}><span className={tag}>{'ABCD'[i]}</span>{o}{selected && <span className="ml-auto"><Icon name="check" /></span>}</button> })}</div>
-          {!exam && answers[idx] !== undefined && <p className={`mt-3 ${quiet}`} role="status"><b>{answers[idx] === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain}</p>}
-          <div className="mt-4 flex flex-wrap gap-2"><button className={`${btn} disabled:opacity-50`} disabled={idx === 0} onClick={onPrevious}>Previous</button><button className={`${btn} ${flags.includes(idx) ? 'bg-warm text-warm-ink' : ''}`} aria-pressed={flags.includes(idx)} onClick={onToggleFlag}><Icon name="flag" size={16} />{flags.includes(idx) ? 'Unflag' : 'Flag'}</button><button className={`${primary} ml-auto`} onClick={onNext}>{idx + 1 < test.length ? 'Next' : 'Finish'} <Icon name="arrow" size={15} /></button></div>
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,7fr)_minmax(13rem,3fr)]">
+        <article className={card}><p className={quiet}>{q.topic}</p><h1 className="my-3 text-xl font-extrabold">{q.prompt}</h1>{q.topic === 'Limits' && <div className="mb-4 flex items-center justify-center gap-3 rounded-xl bg-soft p-4 font-serif text-xl" role="img" aria-label="Limit as x approaches 2 of x squared minus 4 divided by x minus 2"><span aria-hidden="true" className="grid text-center leading-none">lim<span className="text-sm">x → 2</span></span><span aria-hidden="true" className="grid text-center"><span className="border-b px-2">x² − 4</span><span>x − 2</span></span></div>}<div role="group" aria-label="Answer options" className="grid gap-2">{q.options.map((o, i) => { const selected = answers[idx] === i; const correct = i === q.answer; const showResult = !exam && showFeedback && answers[idx] !== undefined && (selected || correct); return <button key={`${q.id ?? q.prompt}-${i}`} aria-pressed={selected} className={`${btn} min-h-12 w-full !justify-start gap-3 px-4 py-3 text-left ${showResult ? correct ? 'border-emerald-500 bg-success text-success-ink' : 'border-rose-400 bg-error text-error-ink' : selected ? 'border-ink bg-soft ring-1 ring-ink' : ''}`} onClick={() => onSelectAnswer(i)}><span className={`grid size-8 shrink-0 place-items-center rounded-full border text-xs font-extrabold ${showResult ? correct ? 'border-emerald-600 bg-white/70' : 'border-rose-500 bg-white/70' : 'border-line bg-paper text-muted'}`}>{'ABCD'[i]}</span><span className="min-w-0 flex-1 text-left leading-6">{o}</span>{selected && showResult && <span className="shrink-0">{correct ? <Icon name="check" /> : '×'}</span>}</button> })}</div>
+          {!exam && showFeedback && answers[idx] !== undefined && <p className={`mt-3 rounded-xl p-3 text-sm leading-6 ${answers[idx] === q.answer ? 'bg-success text-success-ink' : 'bg-error text-error-ink'}`} role="status"><b>{answers[idx] === q.answer ? 'Correct.' : 'Not quite.'}</b> {q.explain}</p>}
+          <div className="mt-4 flex flex-wrap gap-2"><button className={`${btn} disabled:opacity-50`} disabled={idx === 0} onClick={onPrevious}>Previous</button><button className={`${btn} ${flags.includes(idx) ? 'border-gold bg-warm font-extrabold text-warm-ink ring-1 ring-gold/70' : ''}`} aria-pressed={flags.includes(idx)} onClick={onToggleFlag}><Icon name="flag" size={16} />{flags.includes(idx) ? 'Flagged' : 'Flag'}</button><button className={`${primary} ml-auto`} onClick={onNext}>{idx + 1 < test.length ? 'Next' : 'Finish'} <Icon name="arrow" size={15} /></button></div>
+          <p className={`mt-3 text-xs ${quiet}`}>Keyboard: A–D or 1–4 answer · F flag · ← / → navigate · Enter next</p>
         </article>
-        <aside className={card}><h3 className="font-extrabold">Question navigator</h3><p className={`mt-1 ${quiet}`}>{Object.keys(answers).length}/{test.length} answered</p><div className="my-3 grid grid-cols-[repeat(auto-fit,44px)] gap-2">{test.map((_, i) => <button key={i} className={`${btn} px-1 ${flags.includes(i) ? 'bg-warm text-warm-ink' : answers[i] !== undefined ? 'bg-success text-success-ink' : 'bg-canvas'} ${i === idx ? 'ring-2 ring-ink ring-offset-1 ring-offset-paper' : ''}`} aria-current={i === idx ? 'step' : undefined} aria-label={`Question ${i + 1}, ${answers[i] === undefined ? 'unanswered' : 'answered'}${flags.includes(i) ? ', flagged' : ''}`} onClick={() => onGoTo(i)}>{i + 1}{flags.includes(i) ? '⚑' : answers[i] !== undefined ? '✓' : ''}</button>)}</div><div className="flex flex-wrap gap-1.5"><FutKitBadge tone="green">✓ Answered</FutKitBadge><FutKitBadge tone="gold">⚑ Flagged</FutKitBadge><FutKitBadge>Unanswered</FutKitBadge></div></aside>
+        <aside className={`${card} md:sticky md:top-28 md:self-start`}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-extrabold">Question navigator</h2><FutKitBadge tone="neutral">{test.length} total</FutKitBadge></div>
+          <p className={`mt-1 ${quiet}`}>{answeredCount}/{test.length} answered · {flags.length} flagged</p>
+          <div className="my-3 grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] gap-2">{test.map((_, i) => {
+            const flagged = flags.includes(i)
+            const answered = answers[i] !== undefined
+            return <button key={i} className={`min-h-11 rounded-xl border px-1 text-sm font-extrabold transition-colors ${flagged ? 'border-gold bg-warm text-warm-ink ring-1 ring-gold/70' : answered ? 'border-emerald-300 bg-success text-success-ink' : 'border-line bg-canvas text-muted'} ${i === idx ? 'outline outline-2 outline-offset-2 outline-ink' : ''}`} aria-current={i === idx ? 'step' : undefined} aria-label={`Question ${i + 1}, ${answered ? 'answered' : 'unanswered'}${flagged ? ', flagged' : ''}`} onClick={() => onGoTo(i)}>{i + 1}{flagged ? ' ⚑' : answered ? ' ✓' : ''}</button>
+          })}</div>
+          <div className="flex flex-wrap gap-1.5"><FutKitBadge tone="green">✓ Answered</FutKitBadge><FutKitBadge tone="gold">⚑ Flagged</FutKitBadge><FutKitBadge>Unanswered</FutKitBadge></div>
+        </aside>
       </div>
     </>
   }

@@ -108,6 +108,7 @@ test('P0 UX wiring is present across the app', async () => {
   ]);
   assert.match(pwa, /aria-label="Install FUTKIT"/);
   assert.match(pwa, /bottom-\[calc\(4\.5rem\+env\(safe-area-inset-bottom\)\+0\.5rem\)\]/);
+  assert.match(pwa, /pathname\?\.startsWith\("\/cbt\/"\)/);
   assert.match(card, /aria-pressed=\{saved\}/);
   assert.match(card, /aria-label=\{saved/);
   assert.match(courses, /searchCourses|reason/);
@@ -115,10 +116,17 @@ test('P0 UX wiring is present across the app', async () => {
   assert.match(hub, /resumeTarget/);
   assert.match(hub, /weakTopics/);
   assert.match(app, /finishTest\(true\)/);
+  assert.match(app, /function requestFinish\(\)/);
+  assert.match(app, /flagged=\{flags\.length\}/);
   assert.match(app, /recordAttempt/);
   assert.match(cbt, /Missed Questions/);
   assert.match(cbt, /Topic scorecard/);
   assert.match(cbt, /no instant feedback/);
+  assert.match(cbt, /!justify-start gap-3 px-4 py-3/);
+  assert.match(cbt, /aria-label="Test completion"/);
+  assert.match(cbt, /ArrowLeft/);
+  assert.match(setup, /onShowFeedbackChange/);
+  assert.match(setup, /flagged: number/);
   assert.match(setup, /automatic submission at 0:00/);
   assert.match(restore, /Download backup/);
   assert.match(restore, /Restore from backup/);
