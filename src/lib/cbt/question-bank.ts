@@ -165,10 +165,10 @@ export function prepareCbtExam<T extends SourcedCbtQuestion>(
   blueprint: CbtCourseBlueprint | null,
   seed: string,
 ): { questions: T[]; seed: string; timeLimitSeconds: number } {
-  const count = blueprint ? Math.min(blueprint.questionCount, bank.length) : bank.length;
-  const candidates = blueprint?.shuffleQuestions ? shuffled(bank, `${seed}:questions`) : [...bank];
+  const count = Math.min(blueprint?.questionCount ?? 40, bank.length);
+  const candidates = (blueprint?.shuffleQuestions ?? true) ? shuffled(bank, `${seed}:questions`) : [...bank];
   const selected = candidates.slice(0, count);
-  const questions = blueprint?.shuffleOptions
+  const questions = (blueprint?.shuffleOptions ?? false)
     ? selected.map((question, index) => {
       const optionOrder = shuffled(question.options.map((_, optionIndex) => optionIndex), `${seed}:${question.id ?? index}:options`);
       return {
@@ -182,9 +182,7 @@ export function prepareCbtExam<T extends SourcedCbtQuestion>(
   return {
     questions,
     seed,
-    timeLimitSeconds: blueprint
-      ? blueprint.timeLimitMinutes * 60
-      : questions.length * 60,
+    timeLimitSeconds: blueprint ? blueprint.timeLimitMinutes * 60 : questions.length * 60,
   };
 }
 

@@ -126,8 +126,8 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
   }, [sourceMaterials]);
 
   useEffect(() => {
-    setQuestionCount(courseBlueprint ? String(courseBlueprint.questionCount) : "");
-    setTimeLimitMinutes(courseBlueprint ? String(courseBlueprint.timeLimitMinutes) : "");
+    setQuestionCount(String(courseBlueprint?.questionCount ?? 40));
+    setTimeLimitMinutes(String(courseBlueprint?.timeLimitMinutes ?? 40));
     setShuffleQuestions(courseBlueprint?.shuffleQuestions ?? true);
     setShuffleOptions(courseBlueprint?.shuffleOptions ?? false);
   }, [courseId, courseBlueprint]);
@@ -303,7 +303,7 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
           <h3 className="font-extrabold">Course exam blueprint</h3>
           <FutKitBadge tone={courseBlueprint ? "green" : "gold"}>{courseBlueprint ? "Configured" : "Not configured"}</FutKitBadge>
         </div>
-        <p className={`mb-3 ${quiet}`}>Set department-approved exam length and randomization per course. No unofficial default is assumed.</p>
+        <p className={`mb-3 ${quiet}`}>Set per-course exam overrides. Without a saved blueprint, exam mode uses up to 40 verified questions and one minute per selected question.</p>
         <form className="grid gap-2.5" onSubmit={event => void handleBlueprintSave(event)}>
           <label className="grid gap-1 text-sm font-bold">Course
             <select className={field} value={courseId} onChange={event => setCourseId(event.target.value)} required>

@@ -78,6 +78,27 @@ test("exam preparation is reproducible and preserves correct answers when shuffl
   }
 });
 
+test("default exam preparation uses up to 40 questions and one minute per question", () => {
+  const bank = Array.from({ length: 48 }, (_, i) => ({
+    id: `default-${i}`,
+    courseCode: "GST111",
+    topic: "Practice",
+    prompt: `Default question ${i}`,
+    options: ["A", "B", "C", "D"],
+    answer: 2,
+    explain: "The selected answer is correct.",
+  }));
+  const first = prepareCbtExam(bank, null, "default-seed");
+  const repeated = prepareCbtExam(bank, null, "default-seed");
+  assert.deepEqual(first, repeated);
+  assert.equal(first.questions.length, 40);
+  assert.equal(first.timeLimitSeconds, 2400);
+
+  const shortExam = prepareCbtExam(bank.slice(0, 7), null, "short-seed");
+  assert.equal(shortExam.questions.length, 7);
+  assert.equal(shortExam.timeLimitSeconds, 420);
+});
+
 test("source review links encode course, material, and page references", () => {
   assert.equal(sourceReviewHref("COS 101", "material/id", 7), "/courses/COS%20101/read/material%2Fid?page=7");
 });

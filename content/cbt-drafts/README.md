@@ -19,6 +19,8 @@ The readable `GST 111 2024.pptx` (`34cd1f79-3996-4b87-a4cb-20790f61715a`) is ava
 
 The JSON `answer` is zero-based (`0` means option A). `sourcePage` is a PDF page or presentation slide number; without one, the admin review link opens the selected source at its beginning. Alternate COS101/MTH101 course-bank envelopes in this folder are draft-only and must be source-checked before importing.
 
+Without a saved course blueprint, exam mode selects up to 40 verified questions and allows one minute per selected question. Admin-configured blueprints override those defaults.
+
 ## Source mapping hold
 
 `MTH101` is held from the source-verified banks. The file mapped in `content/import-report.json` as `MAT 101 ALGEBRAL AND NUMBER THEORY.pdf` identifies its course code as `MAT111` in its guide text. The admin importer blocks this known source from MTH101 drafts until its course mapping is corrected; any MTH101-labeled draft based on it remains unverified and must not be imported or published. No official FUTMINNA handbook was present in the local source set, so the COS101 and GST111 banks are course-material-aligned drafts, not handbook-certified content.
