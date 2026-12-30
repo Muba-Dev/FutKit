@@ -131,7 +131,7 @@ export function CbtScreen({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-extrabold">{courseTitle}</h3>
-          <p className={`my-2 ${quiet}`}>{questionCount} starter question{questionCount === 1 ? '' : 's'} · Topic-tagged for weak-topic diagnosis · 100L focus</p>
+          <p className={`my-2 ${quiet}`}>{questionCount} question{questionCount === 1 ? '' : 's'} available · 1 minute/question exam mode · 40-question 100L practice target</p>
         </div>
         <label className="grid gap-1 text-xs font-bold text-muted">
           Course
@@ -145,7 +145,8 @@ export function CbtScreen({
         {mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}
         {history.length > 0 && <button className={btn} onClick={onReview}>View last results</button>}
       </div>
-      {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No published CBT questions are available for this course yet. Draft banks may exist for admin review, but only verified questions are shown to students.</p>}
+      {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No CBT questions are loaded for this course yet. Add a verified 100L question bank for this course to enable practice.</p>}
+      {(courseCode === 'MTH101' || courseCode === 'GST111') && questionCount > 0 && <p className="mt-3 rounded-xl border border-gold/40 bg-warm/60 p-3 text-xs font-bold text-warm-ink">Draft practice bank (B1): answers/content must be admin-verified before official use. COS101 currently uses the extracted B1 question bank.</p>}
     </article>
     {topicScores.length > 0 && <article className={`${card} mt-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Topic scorecard</h3><FutKitBadge tone="neutral">{history.length} recorded {history.length === 1 ? 'attempt' : 'attempts'}</FutKitBadge></div>

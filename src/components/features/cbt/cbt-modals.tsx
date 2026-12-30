@@ -34,7 +34,7 @@ export function CbtSetupBody({
       <span>Show correctness and explanation after each answer</span>
     </label>}
     <SelectField label="Number of questions" value={counts.includes(size) ? size : counts[counts.length - 1]} items={counts} change={onSizeChange} />
-    <p className={quiet}>100L practice · based on FUTMINNA e-exam style (objective CBT, timed exam mode).</p>
+    <p className={quiet}>100L practice · 40 questions max per course · 1 minute per question in Exam mode (auto-submit at 0:00). Practice mode also uses timed flow; explanations show as configured.</p>
     <button className={primary}>Start test</button>
   </form>
 }
