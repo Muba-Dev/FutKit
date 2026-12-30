@@ -9,7 +9,6 @@ import { CourseDetailScreen } from '@/components/features/courses/course-detail-
 import { CoursesScreen, type CourseFilter } from '@/components/features/courses/courses-screen'
 import { CbtScreen } from '@/components/features/cbt/cbt-screen'
 import { CbtSetupBody, CbtSubmitBody } from '@/components/features/cbt/cbt-modals'
-import { CourseRepDrafts } from '@/components/features/admin/course-rep-drafts'
 import { LandingScreen } from '@/components/features/home/landing-screen'
 import { ProfileSwitcher } from '@/components/features/home/profile-switcher'
 import { HubScreen } from '@/components/features/hub/hub-screen'
@@ -40,7 +39,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [filter, setFilter] = useState<CourseFilter>(emptyFilter)
   const [query, setQuery] = useState('')
   const [course, setCourse] = useState<Course>(() => {
-    const code = /^\/courses\/([^/]+)$/i.exec(pathname ?? '')?.[1]
+    const code = /^\/(?:courses|cbt)\/([^/]+)$/i.exec(pathname ?? '')?.[1]
     return catalog.find(c => c.code.toLowerCase() === decodeURIComponent(code ?? '').toLowerCase()) ?? catalog[0]
   })
   const [tab, setTab] = useState(0)
@@ -127,7 +126,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     setResumeTarget(getResumeTarget())
   }, [returning])
   useEffect(() => {
-    const code = /^\/courses\/([^/]+)$/i.exec(pathname ?? '')?.[1]
+    const code = /^\/(?:courses|cbt)\/([^/]+)$/i.exec(pathname ?? '')?.[1]
     if (!code) return
     const found = catalog.find(c => c.code.toLowerCase() === decodeURIComponent(code).toLowerCase())
     if (found) setCourse(found)
@@ -285,12 +284,12 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
 
       {screen === 'tools' && <ToolsScreen catalog={catalog} tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
 
-      {screen === 'rep' && <>
-        <div className="mb-4 sm:mb-6"><span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2.5 py-1 text-xs font-extrabold uppercase tracking-widest">Course rep portal</span><h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:mt-3 sm:text-4xl">Stage course resources</h1><p className="mt-1 text-sm text-muted sm:mt-2">Prepare local drafts. Only admin-verified uploads are published to students.</p></div>
-        <CourseRepDrafts />
-      </>}
+      {screen === 'rep' && <section className="rounded-2xl border border-line bg-paper p-5 shadow-sm">
+        <h1 className="text-2xl font-extrabold tracking-tight">Resource management is restricted</h1>
+        <p className="mt-2 text-sm text-muted">Only administrators can upload, review, and publish study resources. Sign in through the administrator console to manage the library.</p>
+      </section>}
 
-      {!testing && <SiteFooter onNavigate={to => navigate(to)} />}
+      {!testing && <SiteFooter />}
       {!testing && <StudentNav mobile screen={screen} onBrowse={browse} onNavigate={to => navigate(to)} />}
       {renderDialog()}
     </main>

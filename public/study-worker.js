@@ -1,10 +1,11 @@
 // FUTKIT offline app shell; keep the worker URL stable for installed clients.
 const scope = new URL(self.registration.scope)
-const cacheName = `futkit-shell-v5:${scope.pathname}`
+const cacheName = `futkit-shell-v6:${scope.pathname}`
 const materialCacheName = 'futkit-materials-v1'
 const staticAssets = [
   'futkit.svg',
   'manifest.webmanifest',
+  'icon-180.png',
   'icon-192.png',
   'icon-512.png',
   'icon-maskable-512.png',

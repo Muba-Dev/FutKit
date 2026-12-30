@@ -76,7 +76,7 @@ create table if not exists public.courses (
   created_at timestamptz not null default now()
 );
 
--- Materials: reps upload drafts (verified=false), only admins publish (verified=true).
+-- Materials: administrators upload drafts and publish only after review.
 create table if not exists public.materials (
   id uuid primary key default gen_random_uuid(),
   course_id uuid not null references public.courses(id) on delete cascade,
@@ -190,20 +190,19 @@ create policy "admin manage profiles" on public.profiles for update
   using (public.is_admin())
   with check (public.is_admin());
 
--- Materials: public sees only verified, reps see and manage only their own unverified drafts;
--- admins can review, verify, reject, and delete any material.
+-- Materials: public sees only verified items; admins manage drafts and publication.
 drop policy if exists "read materials" on public.materials;
 create policy "read materials" on public.materials for select
   using (verified or uploaded_by = auth.uid() or public.is_admin());
 
 drop policy if exists "rep admin insert materials" on public.materials;
 create policy "rep admin insert materials" on public.materials for insert
-  with check (public.is_rep_or_admin() and uploaded_by = auth.uid() and verified = false);
+  with check (public.is_admin() and uploaded_by = auth.uid() and verified = false);
 
 drop policy if exists "rep update own drafts" on public.materials;
 create policy "rep update own drafts" on public.materials for update
-  using (uploaded_by = auth.uid() and verified = false)
-  with check (uploaded_by = auth.uid() and verified = false);
+  using (public.is_admin() and uploaded_by = auth.uid() and verified = false)
+  with check (public.is_admin() and uploaded_by = auth.uid() and verified = false);
 
 drop policy if exists "admin review materials" on public.materials;
 create policy "admin review materials" on public.materials for update
@@ -212,7 +211,7 @@ create policy "admin review materials" on public.materials for update
 
 drop policy if exists "delete own drafts or admin" on public.materials;
 create policy "delete own drafts or admin" on public.materials for delete
-  using (public.is_admin() or (uploaded_by = auth.uid() and verified = false));
+  using (public.is_admin());
 
 -- CBT questions: students see verified questions only, reps draft, admins verify.
 drop policy if exists "public read cbt questions" on public.cbt_questions;
@@ -220,7 +219,7 @@ create policy "public read cbt questions" on public.cbt_questions for select
   using (verified or uploaded_by = auth.uid() or public.is_admin());
 drop policy if exists "rep admin insert cbt questions" on public.cbt_questions;
 create policy "rep admin insert cbt questions" on public.cbt_questions for insert
-  with check (public.is_rep_or_admin() and uploaded_by = auth.uid() and verified = false);
+  with check (public.is_admin() and uploaded_by = auth.uid() and verified = false);
 drop policy if exists "admin verify cbt questions" on public.cbt_questions;
 create policy "admin verify cbt questions" on public.cbt_questions for update
   using (public.is_admin()) with check (public.is_admin());
@@ -262,12 +261,13 @@ create policy "rep admin read own files" on storage.objects for select
 
 drop policy if exists "rep admin upload own folder" on storage.objects;
 create policy "rep admin upload own folder" on storage.objects for insert
-  with check (bucket_id = 'materials' and public.is_rep_or_admin() and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (bucket_id = 'materials' and public.is_admin() and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "rep admin update own folder" on storage.objects;
 create policy "rep admin update own folder" on storage.objects for update
-  using (bucket_id = 'materials' and (public.is_admin() or ((storage.foldername(name))[1] = auth.uid()::text and public.is_rep_or_admin())));
+  using (bucket_id = 'materials' and public.is_admin())
+  with check (bucket_id = 'materials' and public.is_admin());
 
 drop policy if exists "rep admin delete own folder" on storage.objects;
 create policy "rep admin delete own folder" on storage.objects for delete
-  using (bucket_id = 'materials' and (public.is_admin() or ((storage.foldername(name))[1] = auth.uid()::text and public.is_rep_or_admin())));
+  using (bucket_id = 'materials' and public.is_admin());

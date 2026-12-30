@@ -8,7 +8,7 @@ import type { AuthState } from "@/hooks/use-auth";
 export function AuthPanel({
   auth,
   title = "Sign in to FUTKIT",
-  desc = "Sign in to save materials offline, sync your progress, or access the course rep portal.",
+  desc = "Sign in to save materials offline and sync your study progress.",
 }: {
   auth: AuthState;
   title?: string;
@@ -81,7 +81,7 @@ export function AuthPanel({
         {notice && <p role="status" className="rounded-lg bg-success p-2.5 text-xs font-bold text-success-ink">{notice}</p>}
         <button type="submit" disabled={busy} className={`${primary} w-full`}>{busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}</button>
       </form>
-      <p className="mt-2 text-[11px] text-muted">New accounts start as <strong>student</strong>. Ask an administrator to assign Course Rep or Admin rights.</p>
+      <p className="mt-2 text-[11px] text-muted">New accounts start as <strong>student</strong>. Ask an administrator if you need console access.</p>
     </article>
   );
 }

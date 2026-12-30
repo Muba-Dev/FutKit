@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const NAVY = [30, 27, 75]; // #1e1b4b
-const GOLD = [245, 158, 11]; // #f59e0b
+const NAVY = [30, 27, 75, 255]; // #1e1b4b
+const GOLD = [245, 158, 11, 255]; // #f59e0b
 const SS = 2; // 2x supersampling for clean edges
 
 function crc32(buffer) {
@@ -115,6 +115,7 @@ function renderIcon(size, scale) {
 }
 
 const targets = [
+  { file: 'icon-180.png', size: 180, scale: 0.92 },
   { file: 'icon-192.png', size: 192, scale: 0.92 },
   { file: 'icon-512.png', size: 512, scale: 0.92 },
   { file: 'icon-maskable-512.png', size: 512, scale: 0.68 }, // keeps mark inside the 80% safe zone

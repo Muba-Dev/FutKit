@@ -106,7 +106,7 @@ test('P0 UX wiring is present across the app', async () => {
     read('src/components/features/admin/course-rep-drafts.tsx'),
     read('src/components/features/cbt/cbt-modals.tsx'),
   ]);
-  assert.match(pwa, /role="tooltip"/);
+  assert.match(pwa, /aria-label="Install FUTKIT"/);
   assert.match(pwa, /bottom-\[calc\(4\.5rem\+env\(safe-area-inset-bottom\)\+0\.5rem\)\]/);
   assert.match(card, /aria-pressed=\{saved\}/);
   assert.match(card, /aria-label=\{saved/);

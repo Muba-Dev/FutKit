@@ -113,7 +113,7 @@ export function CourseDetailScreen({
       {!courseNotes.length && !verifiedFiles.length && <CourseEmptyState
         icon="file"
         title={`No verified notes for ${course.code} yet`}
-        description="Verified lecture notes and handouts for this course will appear here as soon as a course rep uploads them and an admin checks them."
+        description="Verified lecture notes and handouts appear here after an administrator uploads and publishes them."
         primaryLabel="Check solved questions"
         onPrimary={() => onTabChange(1)}
         secondaryLabel="Browse courses"
@@ -162,7 +162,7 @@ export function CourseDetailScreen({
     {tab === 3 && (course.code === 'MTH101' ? <div className="grid gap-3 @min-[610px]:grid-cols-3">{[{ title: 'Continuous functions', rule: 'lim x → a f(x) = f(a)' }, { title: 'Quadratic roots', rule: 'x = (−b ± √(b² − 4ac)) / 2a' }, { title: 'Intersection', rule: 'A ∩ B = {x : x ∈ A and x ∈ B}' }].map(f => <article key={f.title} className={card}><h3 className="font-bold">{f.title}</h3><p className="mt-2 break-words font-mono text-sm">{f.rule}</p></article>)}</div> : <CourseEmptyState
       icon="layers"
       title={`No revision sheet for ${course.code} yet`}
-      description="Revision sheets are uploaded by course reps and published after admin verification. Check Notes & handouts for anything already verified."
+      description="Revision sheets are uploaded and published by administrators. Check Notes & handouts for anything already verified."
       primaryLabel="Check notes & handouts"
       onPrimary={() => onTabChange(0)}
       secondaryLabel="Browse courses"

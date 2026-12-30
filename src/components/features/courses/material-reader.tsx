@@ -573,7 +573,7 @@ export function MaterialReader({ materialId, courseCode }: { materialId: string;
 
       {!loading && !loadError && mode === "unsupported" && <div className="mx-auto mt-10 max-w-md rounded-2xl border border-line bg-paper p-5 text-center">
         <h2 className="text-lg font-extrabold">Inline preview isn’t available for this format</h2>
-        <p className={`mt-1 ${quiet}`}>Download the file to view it, or switch to a PDF version if your course rep has uploaded one.</p>
+        <p className={`mt-1 ${quiet}`}>Download the file to view it, or switch to a PDF version if an administrator has uploaded one.</p>
         <a className={`${primary} mt-4`} href={`/api/materials/${materialId}/download`}>Download file</a>
       </div>}
     </div>

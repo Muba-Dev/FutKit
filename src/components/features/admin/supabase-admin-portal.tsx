@@ -121,7 +121,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
     <div className="grid gap-3 @min-[900px]:grid-cols-[1fr_1.2fr] @min-[900px]:gap-4">
       <article className={card}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold">Upload study material</h2>
+          <h2 className="text-lg font-extrabold">Upload study resources</h2>
           <FutKitBadge tone="gold">Pending review until verified</FutKitBadge>
         </div>
         <form onSubmit={e => void handleUpload(e)} className="grid gap-2.5">
