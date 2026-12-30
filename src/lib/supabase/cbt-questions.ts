@@ -72,6 +72,7 @@ function parseQuestionRow(row: CbtQuestionRow): SourcedCbtQuestion {
     answer: row.correct_option,
     explain: row.explanation_latex ?? "",
     verified: row.verified,
+    difficulty: row.difficulty === "easy" || row.difficulty === "hard" ? row.difficulty : "medium",
     sourceMaterialId: row.source_material_id ?? undefined,
     sourceMaterialTitle: material?.title,
     sourcePage: row.source_page,
@@ -149,6 +150,18 @@ export async function publishCbtQuestion(
     .maybeSingle();
   if (error) throw new Error(`Could not publish the question: ${error.message}`);
   if (!data) throw new Error("This question is no longer a draft. Refresh the review queue.");
+}
+
+export async function unpublishCbtQuestion(client: SupabaseBrowserClient, questionId: string): Promise<void> {
+  const { data, error } = await client
+    .from("cbt_questions")
+    .update({ verified: false, verified_by: null, reviewed_at: null })
+    .eq("id", questionId)
+    .eq("verified", true)
+    .select("id")
+    .maybeSingle();
+  if (error) throw new Error(`Could not withdraw the question: ${error.message}`);
+  if (!data) throw new Error("This question is no longer published. Refresh the question bank.");
 }
 
 export async function deleteCbtQuestionDraft(client: SupabaseBrowserClient, questionId: string): Promise<void> {

@@ -1,0 +1,690 @@
+{
+  "course": "COS101",
+  "verified": false,
+  "draft": true,
+  "reviewRequired": true,
+  "note": "COS101 40-question bank from B1 source (COS 101 Possible Exam Questions.pdf). Answers were present in source. Marked draft/pending admin verification before official student publication.",
+  "questions": [
+    {
+      "id": "cos101-b1-01",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "COS 101 Possible Exam Questions Which of the following best describes a computer?",
+      "options": [
+        "A mechanical device used for calculations",
+        "An electronic device that processes data into information",
+        "A machine that only stores information",
+        "A tool used only for gaming"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: An electronic device that processes data into information. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-02",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Who is regarded as the \"Father of Computing\"?",
+      "options": [
+        "Alan Turing",
+        "John Von Neumann",
+        "Charles Babbage",
+        "Hermann Hollerith"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Charles Babbage. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-03",
+      "courseCode": "COS101",
+      "topic": "History & Generations",
+      "prompt": "What was the main technological innovation of first-generation computers?",
+      "options": [
+        "Transistors",
+        "Vacuum tubes",
+        "Microprocessors",
+        "Integrated Circuits"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Vacuum tubes. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-04",
+      "courseCode": "COS101",
+      "topic": "History & Generations",
+      "prompt": "Which generation of computers introduced the use of transistors?",
+      "options": [
+        "First generation",
+        "Second generation",
+        "Third generation",
+        "Fourth generation"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Second generation. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-05",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": "What is the primary function of an input device?",
+      "options": [
+        "To display information",
+        "To store data",
+        "To enter data into the computer",
+        "To process data"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: To enter data into the computer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-06",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which of the following is NOT a characteristic of a computer?",
+      "options": [
+        "Speed",
+        "Accuracy",
+        "Fatigue",
+        "Versatility"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Fatigue. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-07",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which of the following devices was used for early calculations before modern computers?",
+      "options": [
+        "Abacus",
+        "Punch cards",
+        "Microprocessor",
+        "ENIAC"
+      ],
+      "answer": 0,
+      "explain": "Correct answer: Abacus. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-08",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Who developed the punched card system for data processing?",
+      "options": [
+        "Alan Turing",
+        "Blaise Pascal",
+        "Hermann Hollerith",
+        "John Napier"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Hermann Hollerith. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-09",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which classification of computers is based on processing power?",
+      "options": [
+        "Digital, Analog, Hybrid",
+        "General Purpose, Special Purpose",
+        "Mainframe, Minicomputer, Microcomputer",
+        "First Generation, Second Generation"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Mainframe, Minicomputer, Microcomputer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-10",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which of these is an example of a microcomputer?",
+      "options": [
+        "IBM 3033",
+        "PDP-11",
+        "Personal Computer (PC)",
+        "UNIVAC"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Personal Computer (PC). Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-11",
+      "courseCode": "COS101",
+      "topic": "History & Generations",
+      "prompt": "What was the key feature of third-generation computers?",
+      "options": [
+        "Use of vacuum tubes",
+        "Use of transistors",
+        "Use of integrated circuits",
+        "Use of artificial intelligence"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Use of integrated circuits. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-12",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which of the following is an example of a general-purpose computer?",
+      "options": [
+        "Scientific calculator",
+        "Digital thermometer",
+        "Desktop computer",
+        "Speedometer"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Desktop computer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-13",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which computer classification is based on data representation?",
+      "options": [
+        "Digital, Analog, Hybrid",
+        "First Generation, Second Generation",
+        "Minicomputer, Mainframe, Microcomputer",
+        "Personal Computer, Laptop, Tablet"
+      ],
+      "answer": 0,
+      "explain": "Correct answer: Digital, Analog, Hybrid. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-14",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which characteristic of a computer allows it to perform tasks without getting tired?",
+      "options": [
+        "Speed",
+        "Accuracy",
+        "Diligence",
+        "Versatility"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Diligence. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-15",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Who introduced Boolean Algebra, which is fundamental to computer logic?",
+      "options": [
+        "Charles Babbage",
+        "Alan Turing",
+        "George Boole",
+        "Howard Aiken"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: George Boole. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-16",
+      "courseCode": "COS101",
+      "topic": "History & Generations",
+      "prompt": "What is a defining characteristic of the fifth generation of computers?",
+      "options": [
+        "Use of vacuum tubes",
+        "Introduction of high-level programming languages",
+        "Artificial intelligence and advanced software",
+        "Use of transistors"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Artificial intelligence and advanced software. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-17",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which of these is an example of an analog computer?",
+      "options": [
+        "Laptop",
+        "Speedometer",
+        "Personal computer",
+        "Calculator"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Speedometer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-18",
+      "courseCode": "COS101",
+      "topic": "History & Generations",
+      "prompt": "What was the main innovation of fourth-generation computers?",
+      "options": [
+        "Vacuum tubes",
+        "Integrated Circuits",
+        "Microprocessors",
+        "Magnetic Drums"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Microprocessors. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-19",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": "Which component of the computer is responsible for processing data?",
+      "options": [
+        "Keyboard",
+        "CPU",
+        "Monitor",
+        "Printer"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: CPU. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-20",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": "Salati Salis Luqman (VOICE) What type of computer is designed for specific tasks and cannot be reprogrammed?",
+      "options": [
+        "Hybrid Computer",
+        "Special-Purpose Computer",
+        "Digital Computer",
+        "General-Purpose Computer Answer: Special-Purpose computer Salati Salis Luqman(VOICE) Which of the following is a physical component of a computer?"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Digital Computer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-21",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": ". Hard drive Which component is considered the \"brain\" of the computer?",
+      "options": [
+        "Monitor",
+        "RAM",
+        "CPU",
+        "Hard drive"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: CPU. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-22",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". CPU What does GIGO stand for in computing?",
+      "options": [
+        "General Input General Output",
+        "Garbage In, Garbage Out",
+        "Graphics Integration General Output",
+        "General Information Generated Output"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Garbage In, Garbage Out. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-23",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Garbage In, Garbage Out What is the function of an input device?",
+      "options": [
+        "Displays processed data to users",
+        "Sends data into the CPU for processing",
+        "Stores data permanently",
+        "Controls the computer's hardware components"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Sends data into the CPU for processing. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-24",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Sends data into the CPU for processing What does RAM stand for?",
+      "options": [
+        "Read Access Memory",
+        "Random Access Memory",
+        "Read-Only Memory",
+        "Real Application Module"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Random Access Memory. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-25",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Random Access Memory Which type of memory is volatile?",
+      "options": [
+        "ROM",
+        "RAM",
+        "Hard drive",
+        "Flash memory"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: RAM. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-26",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". RAM Which of the following memory types retains data even when the power is turned off?",
+      "options": [
+        "RAM",
+        "Registers",
+        "ROM",
+        "Cache memory"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: ROM. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-27",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". ROM What is the main purpose of secondary storage?",
+      "options": [
+        "To store data permanently",
+        "To process arithmetic operations",
+        "To execute software programs",
+        "To control the system's hardware"
+      ],
+      "answer": 0,
+      "explain": "Correct answer: To store data permanently. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-28",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". To store data permanently What type of memory is used to store frequently accessed data for quick retrieval?",
+      "options": [
+        "RAM",
+        "ROM",
+        "Cache memory",
+        "Optical disk"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Cache memory. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-29",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Cache memory Which storage device can be used to back up large volumes of data?",
+      "options": [
+        "RAM",
+        "Optical disk",
+        "Tape unit",
+        "ALU"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Tape unit. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-30",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Tape unit Which of the following is an example of an input device?",
+      "options": [
+        "Monitor",
+        "Printer",
+        "Keyboard",
+        "Speaker"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Keyboard. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-31",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Keyboard Which of the following is an example of an output device?",
+      "options": [
+        "Keyboard",
+        "Scanner",
+        "Printer",
+        "Joystick"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Printer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-32",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Printer Which of the following is an example of an input AND output device?",
+      "options": [
+        "Keyboard",
+        "Monitor",
+        "Touchscreen",
+        "Printer"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Touchscreen. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-33",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": ". Touchscreen Which of the following devices is used for reading barcodes?",
+      "options": [
+        "Trackball",
+        "Joystick",
+        "Barcode reader",
+        "Light pen"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Barcode reader. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-34",
+      "courseCode": "COS101",
+      "topic": "Computer Basics",
+      "prompt": ". Barcode reader Which device is used to control the movement of a pointer or cursor on the screen?",
+      "options": [
+        "Keyboard",
+        "Mouse",
+        "Printer",
+        "Scanner"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Mouse. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-35",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Mouse Which of the following devices is used for playing computer games?",
+      "options": [
+        "Webcam",
+        "Joystick",
+        "Printer",
+        "Scanner"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Joystick. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-36",
+      "courseCode": "COS101",
+      "topic": "Software",
+      "prompt": ". Joystick Which of the following is NOT a function of the operating system?",
+      "options": [
+        "Managing hardware resources",
+        "Running application software",
+        "Controlling the power supply",
+        "Handling input and output devices"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Controlling the power supply. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-37",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Controlling the power supply Which type of software is responsible for managing hardware and software resources?",
+      "options": [
+        "Application software",
+        "System software",
+        "Utility software",
+        "Firmware"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: System software. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-38",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". System software Which of the following is NOT an example of a storage device?",
+      "options": [
+        "Hard disk",
+        "Monitor",
+        "Optical disk",
+        "Flash drive"
+      ],
+      "answer": 1,
+      "explain": "Correct answer: Monitor. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-39",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Monitor What is the main function of the system unit?",
+      "options": [
+        "Displaying output",
+        "Storing data permanently",
+        "Processing data and connecting peripherals",
+        "Converting data into machine language"
+      ],
+      "answer": 2,
+      "explain": "Correct answer: Processing data and connecting peripherals. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "cos101-b1-40",
+      "courseCode": "COS101",
+      "topic": "Computer Hardware",
+      "prompt": ". Processing data and connecting peripherals Which type of printer uses a daisy wheel mechanism?",
+      "options": [
+        "Inkjet printer",
+        "Laser printer",
+        "Dot matrix printer",
+        "Daisywheel printer"
+      ],
+      "answer": 3,
+      "explain": "Correct answer: Daisywheel printer. Source: COS 101 Possible Exam Questions (100L practice bank). Draft status: pending admin verification before publishing as official.",
+      "source": "COS 101 Possible Exam Questions.pdf",
+      "verified": false,
+      "draft": true
+    }
+  ],
+  "sourceFile": "COS 101 Possible Exam Questions.pdf"
+}

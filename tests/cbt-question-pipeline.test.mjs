@@ -27,6 +27,23 @@ test("question importer validates required fields and accepts a single object or
   assert.equal(batch.drafts.length, 2);
 });
 
+test("question importer accepts course-bank envelopes and checks the declared course", () => {
+  const bank = parseCbtQuestionImport(JSON.stringify({
+    course: "COS101",
+    draft: true,
+    questions: [{ ...draft, explanation: undefined, explain: draft.explanation, courseCode: "COS101" }],
+  }));
+  assert.equal(bank.error, null);
+  assert.equal(bank.courseCode, "COS101");
+  assert.equal(bank.drafts[0].explanation, draft.explanation);
+
+  const mismatch = parseCbtQuestionImport(JSON.stringify({
+    course: "COS101",
+    questions: [{ ...draft, courseCode: "MTH101" }],
+  }));
+  assert.match(mismatch.error, /does not match the course bank/);
+});
+
 test("question importer rejects invalid answer keys, duplicate prompts, and oversized batches", () => {
   assert.match(parseCbtQuestionImport(JSON.stringify({ ...draft, answer: 4 })).error, /zero-based option index/);
   assert.match(parseCbtQuestionImport(JSON.stringify([draft, draft])).error, /duplicate prompt/);
@@ -65,12 +82,12 @@ test("source review links encode course, material, and page references", () => {
   assert.equal(sourceReviewHref("COS 101", "material/id", 7), "/courses/COS%20101/read/material%2Fid?page=7");
 });
 
-test("course draft banks are valid import batches with source locations", async () => {
+test("course draft banks parse and validate any provided source locations", async () => {
   for (const path of ["content/cbt-drafts/COS101.draft.json", "content/cbt-drafts/GST111.draft.json"]) {
     const result = parseCbtQuestionImport(await readFile(path, "utf8"));
     assert.equal(result.error, null, `${path}: ${result.error}`);
     assert.ok(result.drafts.length >= 5);
-    assert.ok(result.drafts.every(question => Number.isSafeInteger(question.sourcePage) && question.sourcePage > 0));
+    assert.ok(result.drafts.every(question => question.sourcePage === null || (Number.isSafeInteger(question.sourcePage) && question.sourcePage > 0)));
   }
 });
 

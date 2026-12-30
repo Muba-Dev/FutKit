@@ -1,0 +1,689 @@
+{
+  "course": "MTH101",
+  "verified": false,
+  "draft": true,
+  "reviewRequired": true,
+  "note": "Draft bank for admin review only. Do not publish to students until verified against official MTH101 materials/answer key. Sourced from MAT 101 Algebra and Number Theory material (B1) but questions/keys require admin verification.",
+  "questions": [
+    {
+      "id": "mth101-draft-01",
+      "courseCode": "MTH101",
+      "topic": "Number Systems",
+      "prompt": "Which of the following is a rational number?",
+      "options": [
+        "√2",
+        "π",
+        "3/4",
+        "√3"
+      ],
+      "answer": 2,
+      "explain": "3/4 can be expressed as a ratio of two integers, so it is rational. Draft for admin review (MAT 101 material).",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-02",
+      "courseCode": "MTH101",
+      "topic": "Number Systems",
+      "prompt": "The set of natural numbers is usually denoted by:",
+      "options": [
+        "Z",
+        "Q",
+        "N",
+        "R"
+      ],
+      "answer": 2,
+      "explain": "N denotes natural numbers. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-03",
+      "courseCode": "MTH101",
+      "topic": "Number Systems",
+      "prompt": "Which statement is true about integers?",
+      "options": [
+        "Every integer is a natural number",
+        "Every natural number is an integer",
+        "Integers include only positive numbers",
+        "Integers cannot be negative"
+      ],
+      "answer": 1,
+      "explain": "Natural numbers are contained within integers. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-04",
+      "courseCode": "MTH101",
+      "topic": "Sets",
+      "prompt": "If A = {1,2,3} and B = {3,4,5}, then A ∩ B is:",
+      "options": [
+        "{1,2,3,4,5}",
+        "{3}",
+        "{1,2}",
+        "{4,5}"
+      ],
+      "answer": 1,
+      "explain": "Intersection contains elements common to both sets: {3}. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-05",
+      "courseCode": "MTH101",
+      "topic": "Sets",
+      "prompt": "If A = {1,2} and B = {2,3}, then A ∪ B is:",
+      "options": [
+        "{2}",
+        "{1,2,3}",
+        "{1,3}",
+        "{}"
+      ],
+      "answer": 1,
+      "explain": "Union contains all elements from either set: {1,2,3}. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-06",
+      "courseCode": "MTH101",
+      "topic": "Sets",
+      "prompt": "The empty set is a subset of:",
+      "options": [
+        "Only itself",
+        "Only finite sets",
+        "Every set",
+        "No set"
+      ],
+      "answer": 2,
+      "explain": "The empty set is a subset of every set. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-07",
+      "courseCode": "MTH101",
+      "topic": "Sets",
+      "prompt": "If U={1,2,3,4,5} and A={2,4}, then A' (complement of A) is:",
+      "options": [
+        "{2,4}",
+        "{1,3,5}",
+        "{1,2,3,4,5}",
+        "{}"
+      ],
+      "answer": 1,
+      "explain": "Complement contains elements in U not in A: {1,3,5}. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-08",
+      "courseCode": "MTH101",
+      "topic": "Algebra",
+      "prompt": "Simplify: (x^2 - 9)/(x - 3), x ≠ 3.",
+      "options": [
+        "x - 3",
+        "x + 3",
+        "x^2 + 3",
+        "3x"
+      ],
+      "answer": 1,
+      "explain": "x^2-9=(x-3)(x+3), so expression simplifies to x+3. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-09",
+      "courseCode": "MTH101",
+      "topic": "Algebra",
+      "prompt": "Solve for x: 2x + 5 = 13.",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "2x=8, therefore x=4. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-10",
+      "courseCode": "MTH101",
+      "topic": "Algebra",
+      "prompt": "The value of (a+b)^2 is:",
+      "options": [
+        "a^2+b^2",
+        "a^2+2ab+b^2",
+        "a^2-2ab+b^2",
+        "2a+2b"
+      ],
+      "answer": 1,
+      "explain": "(a+b)^2 expands to a^2+2ab+b^2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-11",
+      "courseCode": "MTH101",
+      "topic": "Algebra",
+      "prompt": "Factorize: x^2 - 5x + 6.",
+      "options": [
+        "(x-2)(x-3)",
+        "(x-1)(x-6)",
+        "(x+2)(x+3)",
+        "(x-5)(x-1)"
+      ],
+      "answer": 0,
+      "explain": "The factors of 6 that sum to -5 are -2 and -3. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-12",
+      "courseCode": "MTH101",
+      "topic": "Indices",
+      "prompt": "Simplify: a^3 × a^2.",
+      "options": [
+        "a^5",
+        "a^6",
+        "a^1",
+        "2a^5"
+      ],
+      "answer": 0,
+      "explain": "When multiplying same bases, add powers: 3+2=5. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-13",
+      "courseCode": "MTH101",
+      "topic": "Indices",
+      "prompt": "Simplify: (x^4)/(x^2), x ≠ 0.",
+      "options": [
+        "x^8",
+        "x^2",
+        "x^6",
+        "2x"
+      ],
+      "answer": 1,
+      "explain": "Subtract powers: 4-2=2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-14",
+      "courseCode": "MTH101",
+      "topic": "Indices",
+      "prompt": "Any non-zero number raised to power 0 equals:",
+      "options": [
+        "0",
+        "1",
+        "The number itself",
+        "Undefined"
+      ],
+      "answer": 1,
+      "explain": "a^0 = 1 for a ≠ 0. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-15",
+      "courseCode": "MTH101",
+      "topic": "Surds",
+      "prompt": "Simplify: √50.",
+      "options": [
+        "5√2",
+        "2√5",
+        "25√2",
+        "10√5"
+      ],
+      "answer": 0,
+      "explain": "√50=√(25×2)=5√2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-16",
+      "courseCode": "MTH101",
+      "topic": "Surds",
+      "prompt": "Rationalize the denominator of 1/√2.",
+      "options": [
+        "√2/2",
+        "2/√2",
+        "1/2",
+        "√2"
+      ],
+      "answer": 0,
+      "explain": "Multiply numerator and denominator by √2 to get √2/2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-17",
+      "courseCode": "MTH101",
+      "topic": "Logarithms",
+      "prompt": "log10(100) equals:",
+      "options": [
+        "1",
+        "2",
+        "10",
+        "100"
+      ],
+      "answer": 1,
+      "explain": "10^2 = 100, so log10(100)=2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-18",
+      "courseCode": "MTH101",
+      "topic": "Logarithms",
+      "prompt": "Which is the logarithm law for products?",
+      "options": [
+        "log(ab)=log a + log b",
+        "log(ab)=log a × log b",
+        "log(ab)=log a - log b",
+        "log(ab)=log(a+b)"
+      ],
+      "answer": 0,
+      "explain": "Product rule: log(ab)=log a + log b. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-19",
+      "courseCode": "MTH101",
+      "topic": "Logarithms",
+      "prompt": "If log_a(x)=2, then x equals:",
+      "options": [
+        "2a",
+        "a+2",
+        "a^2",
+        "2^a"
+      ],
+      "answer": 2,
+      "explain": "By definition of logarithm, x=a^2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-20",
+      "courseCode": "MTH101",
+      "topic": "Equations",
+      "prompt": "Solve: x^2 = 16.",
+      "options": [
+        "4 only",
+        "-4 only",
+        "4 and -4",
+        "8 and -8"
+      ],
+      "answer": 2,
+      "explain": "Both 4 and -4 satisfy x^2=16. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-21",
+      "courseCode": "MTH101",
+      "topic": "Quadratic Equations",
+      "prompt": "The quadratic formula is:",
+      "options": [
+        "x = (-b ± √(b^2-4ac))/(2a)",
+        "x = (b ± √(b^2-4ac))/a",
+        "x = (-b ± √(b^2+4ac))/(2a)",
+        "x = (-a ± √(b^2-4ac))/(2b)"
+      ],
+      "answer": 0,
+      "explain": "Standard quadratic formula solves ax^2+bx+c=0. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-22",
+      "courseCode": "MTH101",
+      "topic": "Quadratic Equations",
+      "prompt": "For x^2 - 5x + 6 = 0, the roots are:",
+      "options": [
+        "2 and 3",
+        "-2 and -3",
+        "1 and 6",
+        "-1 and -6"
+      ],
+      "answer": 0,
+      "explain": "Factors (x-2)(x-3)=0 give x=2 or x=3. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-23",
+      "courseCode": "MTH101",
+      "topic": "Quadratic Equations",
+      "prompt": "The discriminant of ax^2+bx+c=0 is:",
+      "options": [
+        "b^2+4ac",
+        "b^2-4ac",
+        "4ac-b^2",
+        "a^2-4bc"
+      ],
+      "answer": 1,
+      "explain": "Discriminant D=b^2-4ac determines nature of roots. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-24",
+      "courseCode": "MTH101",
+      "topic": "Quadratic Equations",
+      "prompt": "If the discriminant is zero, the quadratic equation has:",
+      "options": [
+        "No real roots",
+        "Two distinct real roots",
+        "Two equal real roots",
+        "Three roots"
+      ],
+      "answer": 2,
+      "explain": "D=0 means repeated/equal real roots. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-25",
+      "courseCode": "MTH101",
+      "topic": "Functions",
+      "prompt": "A function maps each element of the domain to:",
+      "options": [
+        "Two images",
+        "Exactly one image",
+        "No image",
+        "At least two images"
+      ],
+      "answer": 1,
+      "explain": "By definition, each input has exactly one output. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-26",
+      "courseCode": "MTH101",
+      "topic": "Functions",
+      "prompt": "If f(x)=2x+1, then f(3) is:",
+      "options": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 2,
+      "explain": "f(3)=2(3)+1=7. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-27",
+      "courseCode": "MTH101",
+      "topic": "Functions",
+      "prompt": "The domain of f(x)=1/(x-2) excludes:",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "-2"
+      ],
+      "answer": 2,
+      "explain": "x=2 makes denominator zero, so it is excluded. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-28",
+      "courseCode": "MTH101",
+      "topic": "Number Theory",
+      "prompt": "A prime number has exactly:",
+      "options": [
+        "One factor",
+        "Two distinct positive factors",
+        "Three factors",
+        "No factors"
+      ],
+      "answer": 1,
+      "explain": "A prime has factors 1 and itself only. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-29",
+      "courseCode": "MTH101",
+      "topic": "Number Theory",
+      "prompt": "Which of these is a prime number?",
+      "options": [
+        "9",
+        "15",
+        "17",
+        "21"
+      ],
+      "answer": 2,
+      "explain": "17 is divisible only by 1 and 17. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-30",
+      "courseCode": "MTH101",
+      "topic": "Number Theory",
+      "prompt": "The LCM of 4 and 6 is:",
+      "options": [
+        "2",
+        "10",
+        "12",
+        "24"
+      ],
+      "answer": 2,
+      "explain": "Multiples: 4,8,12... and 6,12... so LCM is 12. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-31",
+      "courseCode": "MTH101",
+      "topic": "Number Theory",
+      "prompt": "The HCF (GCD) of 12 and 18 is:",
+      "options": [
+        "2",
+        "3",
+        "6",
+        "12"
+      ],
+      "answer": 2,
+      "explain": "Common factors include 1,2,3,6; highest is 6. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-32",
+      "courseCode": "MTH101",
+      "topic": "Complex Numbers",
+      "prompt": "The value of i^2 is:",
+      "options": [
+        "1",
+        "-1",
+        "i",
+        "-i"
+      ],
+      "answer": 1,
+      "explain": "By definition i=sqrt(-1), so i^2=-1. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-33",
+      "courseCode": "MTH101",
+      "topic": "Complex Numbers",
+      "prompt": "The conjugate of 3 + 2i is:",
+      "options": [
+        "3 + 2i",
+        "-3 + 2i",
+        "3 - 2i",
+        "-3 - 2i"
+      ],
+      "answer": 2,
+      "explain": "Conjugate changes sign of imaginary part: 3-2i. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-34",
+      "courseCode": "MTH101",
+      "topic": "Matrices",
+      "prompt": "A matrix with the same number of rows and columns is called:",
+      "options": [
+        "Row matrix",
+        "Column matrix",
+        "Square matrix",
+        "Zero matrix"
+      ],
+      "answer": 2,
+      "explain": "Square matrices have equal rows and columns. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-35",
+      "courseCode": "MTH101",
+      "topic": "Matrices",
+      "prompt": "The identity matrix of order 2 is:",
+      "options": [
+        "[[1,0],[0,1]]",
+        "[[0,1],[1,0]]",
+        "[[1,1],[1,1]]",
+        "[[0,0],[0,0]]"
+      ],
+      "answer": 0,
+      "explain": "Identity matrix has 1s on diagonal and 0s elsewhere. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-36",
+      "courseCode": "MTH101",
+      "topic": "Matrices",
+      "prompt": "Matrix addition is possible when matrices have:",
+      "options": [
+        "Same determinant",
+        "Same order",
+        "Different orders",
+        "Only square form"
+      ],
+      "answer": 1,
+      "explain": "Matrices must have same dimensions/order to be added. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-37",
+      "courseCode": "MTH101",
+      "topic": "Inequalities",
+      "prompt": "Solve: x - 3 > 2.",
+      "options": [
+        "x > 5",
+        "x < 5",
+        "x > -1",
+        "x < -1"
+      ],
+      "answer": 0,
+      "explain": "Add 3 to both sides: x > 5. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-38",
+      "courseCode": "MTH101",
+      "topic": "Inequalities",
+      "prompt": "Which interval represents x ≤ 4?",
+      "options": [
+        "(4, ∞)",
+        "(-∞, 4]",
+        "[4, ∞)",
+        "(-∞, 4)"
+      ],
+      "answer": 1,
+      "explain": "x is less than or equal to 4. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-39",
+      "courseCode": "MTH101",
+      "topic": "Sequences",
+      "prompt": "The next term in 2, 4, 6, 8, ... is:",
+      "options": [
+        "9",
+        "10",
+        "12",
+        "14"
+      ],
+      "answer": 1,
+      "explain": "Arithmetic sequence with common difference 2; next is 10. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "mth101-draft-40",
+      "courseCode": "MTH101",
+      "topic": "Binomial Theorem",
+      "prompt": "The coefficient of the middle term in (a+b)^2 is:",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "(a+b)^2=a^2+2ab+b^2, middle coefficient is 2. Draft for admin review.",
+      "source": "MAT 101 ALGEBRAL AND NUMBER THEORY.pdf (draft, admin review required)",
+      "verified": false,
+      "draft": true
+    }
+  ]
+}

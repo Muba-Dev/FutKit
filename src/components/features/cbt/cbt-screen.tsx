@@ -145,7 +145,7 @@ export function CbtScreen({
         {mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}
         {history.length > 0 && <button className={btn} onClick={onReview}>View last results</button>}
       </div>
-      {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No CBT questions are available for this course yet. Select another 100L course or check back after admin publishes verified questions.</p>}
+      {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No published CBT questions are available for this course yet. Draft banks may exist for admin review, but only verified questions are shown to students.</p>}
     </article>
     {topicScores.length > 0 && <article className={`${card} mt-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Topic scorecard</h3><FutKitBadge tone="neutral">{history.length} recorded {history.length === 1 ? 'attempt' : 'attempts'}</FutKitBadge></div>

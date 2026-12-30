@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FutKitBadge } from "@/components/ui/futkit-badge";
 import { btn, card, field, primary, quiet } from "@/lib/ui-styles";
-import { parseCbtQuestionImport, sourceReviewHref, type CbtCourseBlueprint, type CbtQuestionDraftInput } from "@/lib/cbt/question-bank";
+import { parseCbtQuestionImport, sourceReviewHref, type CbtCourseBlueprint, type CbtQuestionDraftInput, type SourcedCbtQuestion } from "@/lib/cbt/question-bank";
 import {
   deleteCbtQuestionDraft,
   listAdminCbtQuestions,
@@ -13,6 +13,7 @@ import {
   reviewCbtQuestionReport,
   saveCbtBlueprint,
   saveCbtQuestionDrafts,
+  unpublishCbtQuestion,
   type CbtQuestionReport,
 } from "@/lib/supabase/cbt-questions";
 import { listCourses, listMaterials, type DbCourse, type DbMaterial } from "@/lib/supabase/queries";
@@ -29,6 +30,8 @@ const questionTemplate = `[
     "sourcePage": 1
   }
 ]`;
+
+const heldMth101SourceId = "30d607d5-61d8-4221-b26b-4e9e3e6e3a41";
 
 const reportReasonLabels: Record<CbtQuestionReport["reason"], string> = {
   answer_key: "Answer key may be wrong",
@@ -109,6 +112,7 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
     [materials, courseId],
   );
   const selectedMaterial = sourceMaterials.find(material => material.id === materialId) ?? null;
+  const selectedSourceMappingHeld = selectedCourse?.code === "MTH101" && selectedMaterial?.id === heldMth101SourceId;
   const courseQuestions = questions.filter(question => question.courseCode === selectedCourse?.code);
   const sourceById = new Map(materials.map(material => [material.id, material]));
   const courseBlueprint = blueprints.find(blueprint => blueprint.courseId === courseId) ?? null;
@@ -133,15 +137,24 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
   function validateAndPreview() {
     setImportError("");
     const result = parseCbtQuestionImport(importJson);
-    if (result.error) {
+    if (result.drafts === null) {
       setPreviewDrafts(null);
       setImportError(result.error);
+      return;
+    }
+    if (result.courseCode && selectedCourse && result.courseCode !== selectedCourse.code.toUpperCase()) {
+      setPreviewDrafts(null);
+      setImportError(`This bank is labeled ${result.courseCode}, but ${selectedCourse.code} is selected. Select the matching course before previewing.`);
       return;
     }
     setPreviewDrafts(result.drafts);
   }
 
   async function handleSaveDrafts() {
+    if (selectedSourceMappingHeld) {
+      setImportError("This source is mapped to MTH101, but its guide identifies MAT111. Do not import it for MTH101 until the course mapping is corrected.");
+      return;
+    }
     if (!client || !userId || !selectedCourse || !selectedMaterial || !previewDrafts) {
       setImportError("Choose a 100L course and a verified source, then preview valid questions before saving.");
       return;
@@ -176,6 +189,40 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
     } finally {
       setBusy("");
     }
+  }
+
+  async function handleUnpublish(questionId: string) {
+    if (!client) return;
+    setBusy(questionId);
+    setError("");
+    setNotice("");
+    try {
+      await unpublishCbtQuestion(client, questionId);
+      setNotice("Question withdrawn from the student bank and returned to drafts.");
+      await load();
+    } catch (unpublishError) {
+      setError(unpublishError instanceof Error ? unpublishError.message : "Could not withdraw the question.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function copyQuestionToEditor(question: SourcedCbtQuestion) {
+    setImportJson(JSON.stringify([{
+      topic: question.topic,
+      prompt: question.prompt,
+      options: question.options,
+      answer: question.answer,
+      explanation: question.explain,
+      difficulty: question.difficulty ?? "medium",
+      sourcePage: question.sourcePage ?? undefined,
+    }], null, 2));
+    setPreviewDrafts(null);
+    setImportError("");
+    if (question.sourceMaterialId && sourceById.has(question.sourceMaterialId)) {
+      setMaterialId(question.sourceMaterialId);
+    }
+    setNotice("Copied into the authoring editor. Make and review corrections, save a new draft, then withdraw the old version.");
   }
 
   async function handleDelete(questionId: string) {
@@ -297,7 +344,8 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
             </select>
           </label>
           {selectedMaterial && selectedCourse && <a className="text-sm font-bold underline" href={sourceReviewHref(selectedCourse.code, selectedMaterial.id)} target="_blank" rel="noreferrer">Open verified source for review: {selectedMaterial.title}</a>}
-          <label className="grid gap-1 text-sm font-bold">Question JSON
+          {selectedSourceMappingHeld && <p role="alert" className="rounded-lg bg-error p-2 text-xs font-bold text-error-ink">This source is mapped to MTH101, but its guide identifies MAT111. It cannot be used for MTH101 question drafts until the course mapping is corrected.</p>}
+          <label id="cbt-question-import" className="grid gap-1 text-sm font-bold">Question JSON
             <textarea className={`${field} min-h-40 py-2 font-mono text-xs`} value={importJson} onChange={event => { setImportJson(event.target.value); setPreviewDrafts(null); setImportError(""); }} placeholder={questionTemplate} spellCheck={false} />
           </label>
           {importError && <p role="alert" className="rounded-lg bg-error p-2 text-xs font-bold text-error-ink">{importError}</p>}
@@ -311,7 +359,7 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
             <p className={`text-xs ${quiet}`}>{draft.topic ?? "General"} · {draft.difficulty}{draft.sourcePage ? ` · Source page/slide ${draft.sourcePage}` : ""}</p>
             <p className={`mt-1 text-sm ${quiet}`}>{draft.explanation}</p>
           </div>)}
-          <button type="button" className={`${primary} mt-3`} disabled={!!busy || !selectedMaterial || !selectedCourse} onClick={() => void handleSaveDrafts()}>
+          <button type="button" className={`${primary} mt-3`} disabled={!!busy || !selectedMaterial || !selectedCourse || selectedSourceMappingHeld} onClick={() => void handleSaveDrafts()}>
             {busy === "import" ? "Saving drafts…" : `Save ${previewDrafts.length} as drafts`}
           </button>
         </div>}
@@ -339,11 +387,13 @@ export function CbtQuestionBankAdmin({ auth }: { auth: AuthState }) {
               </summary>
               <ol className="my-2 grid gap-1 text-sm">{question.options.map((option, index) => <li key={index} className={index === question.answer ? "font-extrabold text-success-ink" : quiet}>{String.fromCharCode(65 + index)}. {option}{index === question.answer ? " · keyed answer" : ""}</li>)}</ol>
               <p className={`text-sm ${quiet}`}>{question.explain || "No explanation saved."}</p>
-              <p className={`mt-2 text-xs ${quiet}`}>{question.topic} · {source?.title ?? question.sourceMaterialTitle ?? "No linked source"}{question.sourcePage ? ` · page/slide ${question.sourcePage}` : ""}</p>
+              <p className={`mt-2 text-xs ${quiet}`}>{question.topic} · {question.difficulty ?? "medium"} · {source?.title ?? question.sourceMaterialTitle ?? "No linked source"}{question.sourcePage ? ` · page/slide ${question.sourcePage}` : ""}</p>
               {sourceHref && <a className="mt-2 inline-flex min-h-10 items-center text-sm font-bold underline" href={sourceHref} target="_blank" rel="noreferrer">Review original source</a>}
               <div className="mt-2 flex flex-wrap gap-2">
                 {!isVerified && <button type="button" className={`${primary} min-h-10 px-3 text-xs`} disabled={!!busy || !source} onClick={() => void handlePublish(question.id)}>Verify &amp; publish</button>}
+                {isVerified && <button type="button" className={`${btn} min-h-10 px-3 text-xs`} disabled={!!busy} onClick={() => void handleUnpublish(question.id)}>Withdraw for correction</button>}
                 {!isVerified && <button type="button" className={`${btn} min-h-10 px-3 text-xs`} disabled={!!busy} onClick={() => void handleDelete(question.id)}>Delete draft</button>}
+                <button type="button" className={`${btn} min-h-10 px-3 text-xs`} onClick={() => copyQuestionToEditor(question)}>Copy to authoring editor</button>
               </div>
             </details>;
           })}

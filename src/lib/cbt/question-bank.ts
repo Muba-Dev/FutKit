@@ -21,14 +21,15 @@ export type CbtCourseBlueprint = {
 export type SourcedCbtQuestion = Omit<Question, "id"> & {
   id: string;
   verified?: boolean;
+  difficulty?: "easy" | "medium" | "hard";
   sourceMaterialId?: string;
   sourceMaterialTitle?: string;
   sourcePage?: number | null;
 };
 
 type ParseResult =
-  | { drafts: CbtQuestionDraftInput[]; error: null }
-  | { drafts: null; error: string };
+  | { drafts: CbtQuestionDraftInput[]; error: null; courseCode?: string }
+  | { drafts: null; error: string; courseCode?: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,7 +48,22 @@ export function parseCbtQuestionImport(json: string): ParseResult {
     return { drafts: null, error: `Question import is not valid JSON: ${message}` };
   }
 
-  const rows = Array.isArray(parsed) ? parsed : [parsed];
+  let courseCode: string | undefined;
+  let rows: unknown[];
+  if (Array.isArray(parsed)) {
+    rows = parsed;
+  } else if (isRecord(parsed) && Array.isArray(parsed.questions)) {
+    rows = parsed.questions;
+    const declaredCourse = parsed.courseCode ?? parsed.course;
+    if (declaredCourse !== undefined) {
+      if (!boundedText(declaredCourse, 2, 24)) {
+        return { drafts: null, error: "Course bank must include a valid course code." };
+      }
+      courseCode = declaredCourse.trim().toUpperCase();
+    }
+  } else {
+    rows = [parsed];
+  }
   if (!rows.length) return { drafts: null, error: "Add at least one question." };
   if (rows.length > 50) return { drafts: null, error: "Import at most 50 questions per batch." };
 
@@ -56,6 +72,16 @@ export function parseCbtQuestionImport(json: string): ParseResult {
   for (const [index, raw] of rows.entries()) {
     const prefix = `Question ${index + 1}: `;
     if (!isRecord(raw)) return { drafts: null, error: `${prefix}expected a JSON object.` };
+    if (raw.courseCode !== undefined) {
+      if (!boundedText(raw.courseCode, 2, 24)) {
+        return { drafts: null, error: `${prefix}courseCode must be a non-empty course code.` };
+      }
+      const questionCourse = raw.courseCode.trim().toUpperCase();
+      if (courseCode && courseCode !== questionCourse) {
+        return { drafts: null, error: `${prefix}courseCode does not match the course bank.` };
+      }
+      courseCode = questionCourse;
+    }
     if (!boundedText(raw.prompt, 8, 3000)) {
       return { drafts: null, error: `${prefix}prompt must contain 8–3000 characters.` };
     }
@@ -65,7 +91,8 @@ export function parseCbtQuestionImport(json: string): ParseResult {
     if (!Number.isInteger(raw.answer) || (raw.answer as number) < 0 || (raw.answer as number) > 3) {
       return { drafts: null, error: `${prefix}answer must be a zero-based option index from 0 to 3.` };
     }
-    if (!boundedText(raw.explanation, 8, 4000)) {
+    const explanation = raw.explanation ?? raw.explain;
+    if (!boundedText(explanation, 8, 4000)) {
       return { drafts: null, error: `${prefix}explanation must contain 8–4000 characters.` };
     }
     if (raw.topic !== undefined && raw.topic !== null && raw.topic !== "" && !boundedText(raw.topic, 1, 120)) {
@@ -75,7 +102,7 @@ export function parseCbtQuestionImport(json: string): ParseResult {
     if (difficulty !== "easy" && difficulty !== "medium" && difficulty !== "hard") {
       return { drafts: null, error: `${prefix}difficulty must be easy, medium, or hard.` };
     }
-    const sourcePage = raw.sourcePage ?? null;
+    const sourcePage = raw.sourcePage ?? raw.page ?? null;
     if (sourcePage !== null && (!Number.isSafeInteger(sourcePage) || (sourcePage as number) < 1)) {
       return { drafts: null, error: `${prefix}sourcePage must be a positive whole number.` };
     }
@@ -89,12 +116,12 @@ export function parseCbtQuestionImport(json: string): ParseResult {
       prompt,
       options: raw.options.map((option: string) => option.trim()) as CbtQuestionDraftInput["options"],
       answer: raw.answer as number,
-      explanation: raw.explanation.trim(),
+      explanation: explanation.trim(),
       difficulty,
       sourcePage: sourcePage as number | null,
     });
   }
-  return { drafts, error: null };
+  return { drafts, error: null, courseCode };
 }
 
 function hashSeed(seed: string): number {

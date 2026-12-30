@@ -1,114 +1,689 @@
-[
-  {
-    "topic": "Reading Skills",
-    "prompt": "A student needs to find a particular date in a long notice without reading every sentence. Which reading strategy is most suitable?",
-    "options": [
-      "Scanning",
-      "Skimming",
-      "Memorized recitation",
-      "Extensive reading"
-    ],
-    "answer": 0,
-    "explanation": "Scanning means moving quickly through a text to locate a specific detail such as a date, name, or figure.",
-    "difficulty": "easy",
-    "sourcePage": 15
-  },
-  {
-    "topic": "Reading Skills",
-    "prompt": "Before studying a chapter closely, a learner wants to identify its general subject and organization. Which first approach is best?",
-    "options": [
-      "Skim the chapter for its overall direction",
-      "Copy each paragraph word for word",
-      "Scan only for numbers",
-      "Memorize the final paragraph"
-    ],
-    "answer": 0,
-    "explanation": "Skimming provides a quick view of a text's general content and structure before detailed study.",
-    "difficulty": "easy",
-    "sourcePage": 24
-  },
-  {
-    "topic": "Critical Reading",
-    "prompt": "When assessing an author's conclusion, which action best demonstrates critical reading?",
-    "options": [
-      "Check whether the evidence supports the conclusion",
-      "Accept the claim because it appears in print",
-      "Read only the first sentence",
-      "Count the number of paragraphs"
-    ],
-    "answer": 0,
-    "explanation": "Critical reading involves evaluating a text's ideas and the evidence or reasoning used to support them.",
-    "difficulty": "medium",
-    "sourcePage": 17
-  },
-  {
-    "topic": "Study Skills",
-    "prompt": "In the SQ3R study method, what should a learner do immediately after surveying a section?",
-    "options": [
-      "Form questions to guide the reading",
-      "Write a final summary without reading",
-      "Skip to the review stage",
-      "Memorize every sentence"
-    ],
-    "answer": 0,
-    "explanation": "SQ3R proceeds through Survey, Question, Read, Recite, and Review; the learner formulates questions after surveying.",
-    "difficulty": "medium",
-    "sourcePage": 30
-  },
-  {
-    "topic": "Summarizing",
-    "prompt": "Which approach produces the strongest academic summary of a passage?",
-    "options": [
-      "Condense the central ideas accurately in your own words",
-      "Copy every example and supporting detail",
-      "Add personal opinions that were not in the passage",
-      "Replace the main idea with an unrelated conclusion"
-    ],
-    "answer": 0,
-    "explanation": "A summary is a concise restatement of the source's important ideas; it should preserve meaning without unnecessary detail or added opinion.",
-    "difficulty": "medium",
-    "sourcePage": 53
-  },
-  {
-    "topic": "Paragraph Structure",
-    "prompt": "What is the main purpose of a topic sentence in a paragraph?",
-    "options": [
-      "State or guide the paragraph's central idea",
-      "List every reference used in the essay",
-      "Provide a closing for the entire report",
-      "Introduce an unrelated supporting point"
-    ],
-    "answer": 0,
-    "explanation": "A topic sentence expresses the paragraph's controlling idea and helps readers understand how its details are organized.",
-    "difficulty": "easy",
-    "sourcePage": 49
-  },
-  {
-    "topic": "Speech Delivery",
-    "prompt": "A student is unexpectedly asked to speak and has had almost no time to prepare. Which delivery method best describes the situation?",
-    "options": [
-      "Impromptu",
-      "Manuscript",
-      "Memorized",
-      "Extemporaneous"
-    ],
-    "answer": 0,
-    "explanation": "An impromptu speech is delivered with little or no advance preparation.",
-    "difficulty": "easy",
-    "sourcePage": 76
-  },
-  {
-    "topic": "Speech Delivery",
-    "prompt": "A speaker prepares and organizes a talk in advance, then presents it from brief notes rather than reading a full script. Which method is this?",
-    "options": [
-      "Extemporaneous",
-      "Impromptu",
-      "Manuscript",
-      "Memorized"
-    ],
-    "answer": 0,
-    "explanation": "Extemporaneous delivery is planned and organized in advance but presented conversationally with an outline or brief notes.",
-    "difficulty": "medium",
-    "sourcePage": 79
-  }
-]
+{
+  "course": "GST111",
+  "verified": false,
+  "draft": true,
+  "reviewRequired": true,
+  "note": "DRAFT (NOT VERIFIED, NOT PUBLIC). B1 source BSG GST111 COMPILED QUESTIONS.pdf is scanned/image-only in local source, so questions could not be auto-extracted with confidence. This is an admin-review draft bank for GST111 communication-in-English practice; verify against official materials/answer key before publishing.",
+  "questions": [
+    {
+      "id": "gst111-draft-01",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Choose the correct option: Neither the students nor the lecturer ___ late.",
+      "options": [
+        "were",
+        "was",
+        "are",
+        "be"
+      ],
+      "answer": 1,
+      "explain": "Verb agrees with the nearer subject (lecturer). Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-02",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Choose the correct sentence.",
+      "options": [
+        "She do not like noise.",
+        "She does not like noise.",
+        "She did not likes noise.",
+        "She not like noise."
+      ],
+      "answer": 1,
+      "explain": "Correct auxiliary and verb form. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-03",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "The plural of criterion is:",
+      "options": [
+        "criterions",
+        "criterias",
+        "criteria",
+        "criterion"
+      ],
+      "answer": 2,
+      "explain": "Criteria is the plural form. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-04",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Identify the noun: Honesty builds trust.",
+      "options": [
+        "builds",
+        "trust",
+        "Honesty",
+        "quickly"
+      ],
+      "answer": 2,
+      "explain": "Honesty is a noun/subject. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-05",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Choose the correct option: He has ___ the assignment.",
+      "options": [
+        "do",
+        "did",
+        "done",
+        "doing"
+      ],
+      "answer": 2,
+      "explain": "Present perfect uses past participle. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-06",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Which option is a pronoun?",
+      "options": [
+        "Lagos",
+        "She",
+        "Quickly",
+        "Beauty"
+      ],
+      "answer": 1,
+      "explain": "She is a pronoun. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-07",
+      "courseCode": "GST111",
+      "topic": "Grammar",
+      "prompt": "Choose the correct option: The book ___ on the table.",
+      "options": [
+        "are",
+        "were",
+        "is",
+        "have"
+      ],
+      "answer": 2,
+      "explain": "Singular subject takes is. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-08",
+      "courseCode": "GST111",
+      "topic": "Punctuation",
+      "prompt": "Which sentence is correctly punctuated?",
+      "options": [
+        "where are you",
+        "Where are you?",
+        "Where are you.",
+        "where are you?"
+      ],
+      "answer": 1,
+      "explain": "A question needs capital letter and question mark. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-09",
+      "courseCode": "GST111",
+      "topic": "Punctuation",
+      "prompt": "Which mark ends a declarative sentence?",
+      "options": [
+        "Question mark",
+        "Exclamation mark",
+        "Full stop",
+        "Comma"
+      ],
+      "answer": 2,
+      "explain": "A declarative sentence ends with a full stop. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-10",
+      "courseCode": "GST111",
+      "topic": "Vocabulary",
+      "prompt": "A synonym for begin is:",
+      "options": [
+        "end",
+        "start",
+        "stop",
+        "close"
+      ],
+      "answer": 1,
+      "explain": "Start means begin. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-11",
+      "courseCode": "GST111",
+      "topic": "Vocabulary",
+      "prompt": "An antonym for ancient is:",
+      "options": [
+        "old",
+        "modern",
+        "historic",
+        "former"
+      ],
+      "answer": 1,
+      "explain": "Modern is opposite in context. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-12",
+      "courseCode": "GST111",
+      "topic": "Vocabulary",
+      "prompt": "Choose the word nearest in meaning to assist.",
+      "options": [
+        "ignore",
+        "help",
+        "delay",
+        "refuse"
+      ],
+      "answer": 1,
+      "explain": "Assist means help. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-13",
+      "courseCode": "GST111",
+      "topic": "Reading Skills",
+      "prompt": "Skimming is mainly used to:",
+      "options": [
+        "find a specific date",
+        "get the general idea",
+        "memorize every word",
+        "check punctuation"
+      ],
+      "answer": 1,
+      "explain": "Skimming gives the general idea. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-14",
+      "courseCode": "GST111",
+      "topic": "Reading Skills",
+      "prompt": "Scanning is best used to:",
+      "options": [
+        "enjoy a novel",
+        "find specific information quickly",
+        "rewrite a passage",
+        "summarize every paragraph"
+      ],
+      "answer": 1,
+      "explain": "Scanning locates specific facts. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-15",
+      "courseCode": "GST111",
+      "topic": "Reading Skills",
+      "prompt": "The main idea of a paragraph is the:",
+      "options": [
+        "longest sentence",
+        "central point",
+        "first word",
+        "final punctuation"
+      ],
+      "answer": 1,
+      "explain": "Main idea is the central point. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-16",
+      "courseCode": "GST111",
+      "topic": "Comprehension",
+      "prompt": "A good summary should be:",
+      "options": [
+        "longer than passage",
+        "clear and concise",
+        "full of new ideas",
+        "copied word for word"
+      ],
+      "answer": 1,
+      "explain": "A summary is brief and captures key points. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-17",
+      "courseCode": "GST111",
+      "topic": "Writing",
+      "prompt": "Most appropriate opening for a formal letter:",
+      "options": [
+        "Hey there!",
+        "Dear Sir/Madam,",
+        "What is up?",
+        "Yo Dean,"
+      ],
+      "answer": 1,
+      "explain": "Formal salutation is required. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-18",
+      "courseCode": "GST111",
+      "topic": "Writing",
+      "prompt": "Best closing for a formal letter:",
+      "options": [
+        "Yours sincerely,",
+        "Bye bye,",
+        "See you,",
+        "Best vibes,"
+      ],
+      "answer": 0,
+      "explain": "Yours sincerely is formal. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-19",
+      "courseCode": "GST111",
+      "topic": "Writing",
+      "prompt": "A paragraph should mainly contain:",
+      "options": [
+        "unrelated ideas",
+        "one main idea and support",
+        "only questions",
+        "only quotations"
+      ],
+      "answer": 1,
+      "explain": "A paragraph develops one main idea. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-20",
+      "courseCode": "GST111",
+      "topic": "Writing",
+      "prompt": "An outline before writing helps to:",
+      "options": [
+        "confuse the reader",
+        "organize ideas",
+        "replace final draft",
+        "add errors"
+      ],
+      "answer": 1,
+      "explain": "Outlines organize ideas. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-21",
+      "courseCode": "GST111",
+      "topic": "Essay",
+      "prompt": "An introductory paragraph should:",
+      "options": [
+        "present topic and thesis",
+        "give only references",
+        "end the essay",
+        "list conclusions"
+      ],
+      "answer": 0,
+      "explain": "Introduction presents topic/thesis. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-22",
+      "courseCode": "GST111",
+      "topic": "Essay",
+      "prompt": "The conclusion of an essay should:",
+      "options": [
+        "introduce new topic",
+        "summarize key points",
+        "ignore thesis",
+        "be a title"
+      ],
+      "answer": 1,
+      "explain": "Conclusion summarizes and closes. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-23",
+      "courseCode": "GST111",
+      "topic": "Essay",
+      "prompt": "A narrative essay mainly:",
+      "options": [
+        "tells a story",
+        "lists lab results",
+        "defines a law only",
+        "compares prices"
+      ],
+      "answer": 0,
+      "explain": "Narrative essays tell stories. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-24",
+      "courseCode": "GST111",
+      "topic": "Essay",
+      "prompt": "An argumentative essay aims to:",
+      "options": [
+        "persuade with evidence",
+        "tell a fairy tale",
+        "list names",
+        "describe a place only"
+      ],
+      "answer": 0,
+      "explain": "Argumentative essays persuade. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-25",
+      "courseCode": "GST111",
+      "topic": "Communication",
+      "prompt": "Communication is complete when:",
+      "options": [
+        "sender speaks",
+        "message is sent",
+        "receiver understands",
+        "channel is expensive"
+      ],
+      "answer": 2,
+      "explain": "Understanding completes communication. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-26",
+      "courseCode": "GST111",
+      "topic": "Communication",
+      "prompt": "A barrier to effective communication is:",
+      "options": [
+        "Active listening",
+        "Noise",
+        "Clear language",
+        "Feedback"
+      ],
+      "answer": 1,
+      "explain": "Noise interferes with message. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-27",
+      "courseCode": "GST111",
+      "topic": "Communication",
+      "prompt": "Feedback in communication is:",
+      "options": [
+        "sender name",
+        "receiver response",
+        "a writing tool",
+        "a type of noise"
+      ],
+      "answer": 1,
+      "explain": "Feedback is receiver response. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-28",
+      "courseCode": "GST111",
+      "topic": "Listening",
+      "prompt": "Active listening involves:",
+      "options": [
+        "interrupting",
+        "paying attention and understanding",
+        "ignoring speaker",
+        "sleeping"
+      ],
+      "answer": 1,
+      "explain": "Active listening requires attention. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-29",
+      "courseCode": "GST111",
+      "topic": "Speaking",
+      "prompt": "In formal oral presentation, a speaker should:",
+      "options": [
+        "use slang",
+        "be clear and organized",
+        "avoid eye contact always",
+        "speak without preparation"
+      ],
+      "answer": 1,
+      "explain": "Clarity and organization matter. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-30",
+      "courseCode": "GST111",
+      "topic": "Study Skills",
+      "prompt": "Note-making is useful because it:",
+      "options": [
+        "makes reading longer",
+        "helps retain key points",
+        "replaces understanding",
+        "avoids lectures"
+      ],
+      "answer": 1,
+      "explain": "Notes aid retention. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-31",
+      "courseCode": "GST111",
+      "topic": "Study Skills",
+      "prompt": "A dictionary is primarily used to:",
+      "options": [
+        "solve equations",
+        "find word meanings",
+        "draw maps",
+        "write music"
+      ],
+      "answer": 1,
+      "explain": "Dictionary gives meanings/usage. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-32",
+      "courseCode": "GST111",
+      "topic": "Library Skills",
+      "prompt": "A library catalogue helps users to:",
+      "options": [
+        "borrow money",
+        "locate materials",
+        "print certificates",
+        "cook food"
+      ],
+      "answer": 1,
+      "explain": "Catalogues locate materials. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-33",
+      "courseCode": "GST111",
+      "topic": "Sentence",
+      "prompt": "A complete sentence must have:",
+      "options": [
+        "subject and predicate",
+        "only a verb",
+        "only a noun",
+        "many commas"
+      ],
+      "answer": 0,
+      "explain": "Sentence needs subject and predicate. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-34",
+      "courseCode": "GST111",
+      "topic": "Sentence",
+      "prompt": "Identify sentence type: Close the door.",
+      "options": [
+        "Declarative",
+        "Interrogative",
+        "Imperative",
+        "Exclamatory"
+      ],
+      "answer": 2,
+      "explain": "It is a command. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-35",
+      "courseCode": "GST111",
+      "topic": "Parts of Speech",
+      "prompt": "Adjective in: The tall student arrived.",
+      "options": [
+        "student",
+        "arrived",
+        "tall",
+        "The"
+      ],
+      "answer": 2,
+      "explain": "Tall describes student. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-36",
+      "courseCode": "GST111",
+      "topic": "Parts of Speech",
+      "prompt": "Adverb in: She spoke softly.",
+      "options": [
+        "She",
+        "spoke",
+        "softly",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "Softly describes manner. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-37",
+      "courseCode": "GST111",
+      "topic": "Tenses",
+      "prompt": "Choose correct past tense: He ___ to class yesterday.",
+      "options": [
+        "go",
+        "goes",
+        "went",
+        "going"
+      ],
+      "answer": 2,
+      "explain": "Went is past tense. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-38",
+      "courseCode": "GST111",
+      "topic": "Tenses",
+      "prompt": "Choose correct option: They ___ studying now.",
+      "options": [
+        "is",
+        "are",
+        "was",
+        "be"
+      ],
+      "answer": 1,
+      "explain": "Plural present continuous uses are. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-39",
+      "courseCode": "GST111",
+      "topic": "Common Errors",
+      "prompt": "Which sentence uses the comparative form of 'senior' correctly?",
+      "options": [
+        "I am senior than you.",
+        "I am more senior than you.",
+        "I am most senior than you.",
+        "I am seniorer than you."
+      ],
+      "answer": 1,
+      "explain": "Correct comparative form. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    },
+    {
+      "id": "gst111-draft-40",
+      "courseCode": "GST111",
+      "topic": "Common Errors",
+      "prompt": "Which sentence avoids redundancy?",
+      "options": [
+        "He returned back yesterday.",
+        "He returned yesterday.",
+        "He returned back again yesterday.",
+        "He has return yesterday."
+      ],
+      "answer": 1,
+      "explain": "Returned back is redundant. Draft for admin review.",
+      "source": "GST111 draft for admin review (B1 scanned source unavailable for text extraction)",
+      "verified": false,
+      "draft": true
+    }
+  ]
+}
