@@ -37,6 +37,7 @@ export function useLiveData(): LiveData {
         const liveCourses: Course[] = dbCourses.map(c => {
           const demo = demoByCode.get(c.code);
           return {
+            id: c.id,
             code: c.code,
             title: c.title,
             units: c.units,

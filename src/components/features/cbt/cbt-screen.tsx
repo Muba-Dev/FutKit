@@ -5,6 +5,7 @@ import { ScreenHeading } from '@/components/layout/screen-heading'
 import { FutKitBadge } from '@/components/ui/futkit-badge'
 import type { AttemptRecord, TopicScore } from '@/lib/cbt-history'
 import type { Question } from '@/lib/demo-data'
+import { sourceReviewHref, type SourcedCbtQuestion } from '@/lib/cbt/question-bank'
 import { btn, card, primary, quiet, tag } from '@/lib/ui-styles'
 
 function ScoreRow({ entry, cumulative }: { entry: TopicScore; cumulative?: boolean }) {
@@ -50,10 +51,13 @@ export function CbtScreen({
   onRetakeMissed,
   onFixWeakTopic,
   onNewTest,
+  onReportQuestion,
   mistakeCount,
   history = [],
   topicScores = [],
   autoSubmitted = false,
+  questionSource = 'local',
+  questionNotice = '',
 }: {
   courseCode: string
   courseTitle: string
@@ -84,10 +88,13 @@ export function CbtScreen({
   onRetakeMissed: () => void
   onFixWeakTopic: (topic: string) => void
   onNewTest: () => void
+  onReportQuestion: (question: Question) => void
   mistakeCount: number
   history?: AttemptRecord[]
   topicScores?: TopicScore[]
   autoSubmitted?: boolean
+  questionSource?: 'supabase' | 'local'
+  questionNotice?: string
 }) {
   useEffect(() => {
     if (stage !== 'active') return
@@ -145,8 +152,9 @@ export function CbtScreen({
         {mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Retake missed questions <FutKitBadge tone="red">{mistakeCount}</FutKitBadge></button>}
         {history.length > 0 && <button className={btn} onClick={onReview}>View last results</button>}
       </div>
+      {questionSource === 'local' && <p className="mt-3 rounded-xl border border-gold/40 bg-warm/60 p-3 text-xs font-bold text-warm-ink">{questionNotice || 'Showing local starter practice questions (draft/unverified). Verified Supabase questions will be used automatically when published for this course.'}{courseCode === 'MTH101' ? ' MTH101 is blocked for publication until the mapped source is confirmed (the current guide identifies MAT111, not MTH101).' : ''}</p>}
+      {questionSource === 'supabase' && <p className="mt-3 rounded-xl border border-line bg-paper-2 p-3 text-xs font-bold text-muted">Verified question bank loaded from Supabase.</p>}
       {questionCount === 0 && <p className="mt-3 rounded-xl bg-warm p-3 text-sm font-bold text-warm-ink">No CBT questions are loaded for this course yet. Add a verified 100L question bank for this course to enable practice.</p>}
-      {(courseCode === 'MTH101' || courseCode === 'GST111') && questionCount > 0 && <p className="mt-3 rounded-xl border border-gold/40 bg-warm/60 p-3 text-xs font-bold text-warm-ink">Draft practice bank (B1): answers/content must be admin-verified before official use. COS101 currently uses the extracted B1 question bank.</p>}
     </article>
     {topicScores.length > 0 && <article className={`${card} mt-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Topic scorecard</h3><FutKitBadge tone="neutral">{history.length} recorded {history.length === 1 ? 'attempt' : 'attempts'}</FutKitBadge></div>
@@ -223,7 +231,12 @@ export function CbtScreen({
     {topicScores.length > 0 && <article className={`${card} mt-3`}><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Topic scorecard · cumulative</h3><FutKitBadge tone="neutral">Last {Math.min(history.length, 10)} attempts</FutKitBadge></div><p className={`mb-1 ${quiet}`}>Your weakest topics across recent attempts appear first.</p>{topicScores.map(t => <ScoreRow key={t.topic} entry={t} cumulative />)}</article>}
     <article className={`${card} mt-3`}>
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Missed Questions</h3><FutKitBadge tone={missed.length ? 'red' : 'green'}>{missed.length} {missed.length === 1 ? 'question' : 'questions'}</FutKitBadge></div>
-      {test.map((x, i) => answers[i] === x.answer ? null : <div key={x.id ?? x.prompt} className="mt-3 border-t border-line pt-3"><p className="font-bold">{x.prompt}</p><p className={quiet}>{x.topic} · Your answer: {x.options[answers[i]] ?? 'Unanswered'} · Correct: {x.options[x.answer]}</p><p className={`mt-1 ${quiet}`}>{x.explain}</p></div>)}
+      {test.map((x, i) => {
+        if (answers[i] === x.answer) return null
+        const q = x as SourcedCbtQuestion
+        const sourceHref = q.sourceMaterialId ? sourceReviewHref(q.courseCode ?? courseCode, q.sourceMaterialId, q.sourcePage) : null
+        return <div key={x.id ?? x.prompt} className="mt-3 border-t border-line pt-3"><p className="font-bold">{x.prompt}</p><p className={quiet}>{x.topic} · Your answer: {x.options[answers[i]] ?? 'Unanswered'} · Correct: {x.options[x.answer]}</p><p className={`mt-1 ${quiet}`}>{x.explain}</p><div className="mt-2 flex flex-wrap gap-2">{sourceHref && <a className="text-xs font-bold underline" href={sourceHref} target="_blank" rel="noreferrer">Review source material</a>}<button type="button" className="text-xs font-bold underline text-muted hover:text-ink" onClick={() => onReportQuestion(x)}>Report issue</button></div></div>
+      })}
       {!missed.length && <p className={quiet}>No missed questions. All answers were correct.</p>}
       <div className="mt-4 flex flex-wrap gap-2">{missed.length > 0 && <button className={primary} onClick={onRetakeFailed}>Retake failed questions</button>}{mistakeCount > 0 && <button className={btn} onClick={onRetakeMissed}>Missed Questions bank ({mistakeCount})</button>}<button className={btn} onClick={onNewTest}>Start a new test</button></div>
     </article>

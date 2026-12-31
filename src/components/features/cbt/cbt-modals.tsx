@@ -34,7 +34,7 @@ export function CbtSetupBody({
       <span>Show correctness and explanation after each answer</span>
     </label>}
     <SelectField label="Number of questions" value={counts.includes(size) ? size : counts[counts.length - 1]} items={counts} change={onSizeChange} />
-    <p className={quiet}>100L practice · 40 questions max per course · 1 minute per question in Exam mode (auto-submit at 0:00). Practice mode also uses timed flow; explanations show as configured.</p>
+    <p className={quiet}>100L practice default: 40 questions · 1 minute per question. If an admin exam blueprint is configured for this course, its question count and time limit are used.</p>
     <button className={primary}>Start test</button>
   </form>
 }

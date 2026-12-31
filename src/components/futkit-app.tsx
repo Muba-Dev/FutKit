@@ -19,9 +19,13 @@ import {
   type CbtSnapshot, type Course, type MistakeBankEntry, type Note, type Profile, type Question, type Screen,
 } from '@/lib/demo-data'
 import { aggregateTopicScores, questionKey, readCbtHistory, saveCbtHistory, scoreTopics, type AttemptRecord } from '@/lib/cbt-history'
+import { createCbtRandomSeed, prepareCbtExam } from '@/lib/cbt/question-bank'
 import { getResumeTarget, type ResumeTarget } from '@/lib/reader-offline'
 import { searchCourses } from '@/lib/search'
+import { useCbtQuestionBank } from '@/hooks/use-cbt-question-bank'
 import { useLiveData } from '@/hooks/use-live-data'
+import { createClient } from '@/lib/supabase/client'
+import { createCbtQuestionReport } from '@/lib/supabase/cbt-questions'
 
 // Route/state shell: keeps the Figma design intact while composing real feature components.
 function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTool?: 'CGPA calculator' | 'Offline library' }) {
@@ -30,7 +34,9 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const live = useLiveData()
   const catalog = live.courses
   const [restored] = useState(restoreCbt)
-  const [screen, setScreen] = useState<Screen>(initialScreen ?? (restored.run?.stage === 'active' ? 'cbt' : 'landing'))
+  const restoredLocalItems = restored.run?.items.map(i => questions[i]).filter((q): q is Question => Boolean(q)) ?? []
+  const canRestoreRun = restoredLocalItems.length === (restored.run?.items.length ?? 0) && restoredLocalItems.length > 0
+  const [screen, setScreen] = useState<Screen>(initialScreen ?? (canRestoreRun && restored.run?.stage === 'active' ? 'cbt' : 'landing'))
   const [dark, setDark] = useState(() => stored('dark', false))
   const [returning, setReturning] = useState(() => stored('visited', false))
   const [profile, setProfile] = useState<Profile>(() => stored('profile', { school: stored('school', 'SICT'), department: stored('department', 'Computer Science'), level: stored('level', '100L'), semester: stored('semester', '1st') }))
@@ -51,8 +57,8 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [offlineError, setOfflineError] = useState('')
   const [online, setOnline] = useState(() => navigator.onLine)
   const [searchFocus, setSearchFocus] = useState(false)
-  const deadline = useRef(restored.run?.deadline ?? 0)
-  const completed = useRef(restored.run?.stage === 'results')
+  const deadline = useRef(canRestoreRun ? (restored.run?.deadline ?? 0) : 0)
+  const completed = useRef(canRestoreRun ? (restored.run?.stage === 'results') : false)
   const sampleReview = useRef(false)
   const [cbtError, setCbtError] = useState('')
   const [lastNote, setLastNote] = useState<Note>(() => notes.find(note => note.id === recentNotes[0]) ?? notes[0])
@@ -61,20 +67,21 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [setupMode, setSetupMode] = useState('Practice mode')
   const [showFeedback, setShowFeedback] = useState(restored.run?.showFeedback ?? true)
   const [size, setSize] = useState('40')
-  const [stage, setStage] = useState<'intro' | 'active' | 'results'>(restored.run?.stage ?? 'intro')
+  const [stage, setStage] = useState<'intro' | 'active' | 'results'>(canRestoreRun ? (restored.run?.stage ?? 'intro') : 'intro')
   const [test, setTest] = useState<Question[]>(() => {
-    const restoredItems = restored.run?.items.map(i => questions[i]).filter((q): q is Question => Boolean(q))
-    if (restoredItems?.length) return restoredItems
+    if (canRestoreRun) return restoredLocalItems
     return questions.filter(q => (q.courseCode ?? 'MTH101') === 'MTH101')
   })
-  const [idx, setIdx] = useState(restored.run?.idx ?? 0)
-  const [answers, setAnswers] = useState<Record<number, number>>(restored.run?.answers ?? {})
-  const [flags, setFlags] = useState<number[]>(restored.run?.flags ?? [])
+  const [idx, setIdx] = useState(canRestoreRun ? (restored.run?.idx ?? 0) : 0)
+  const [answers, setAnswers] = useState<Record<number, number>>(canRestoreRun ? (restored.run?.answers ?? {}) : {})
+  const [flags, setFlags] = useState<number[]>(canRestoreRun ? (restored.run?.flags ?? []) : [])
   const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)))
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [attempts, setAttempts] = useState(restored.attempts)
   const [cbtHistory, setCbtHistory] = useState<AttemptRecord[]>(readCbtHistory)
   const [autoSubmitted, setAutoSubmitted] = useState(false)
+  const [cbtSeed, setCbtSeed] = useState(restored.run?.seed ?? '')
+  const [reportNotice, setReportNotice] = useState('')
   const [resumeTarget, setResumeTarget] = useState<ResumeTarget | null>(null)
   const [mistakeBank, setMistakeBank] = useState<MistakeBankEntry[]>(() => {
     const value = stored<MistakeBankEntry[]>('mistake-bank', [])
@@ -110,6 +117,8 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     (filter.level === 'All levels' || c.level === filter.level) &&
     (filter.semester === 'All semesters' || c.semester === filter.semester)
   ))
+  const questionBank = useCbtQuestionBank(course.id ?? null, course.code)
+  const activeQuestions = questionBank.questions
   const topicScores = useMemo(() => aggregateTopicScores(cbtHistory.filter(h => !h.courseCode || h.courseCode === course.code)), [cbtHistory, course.code])
   const weakTopics = topicScores.filter(t => t.percent < 70).slice(0, 3)
 
@@ -158,17 +167,27 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   }, [seconds, stage, mode])
   useEffect(() => {
     if (stage === 'intro' || sampleReview.current) return
-    const snapshot: CbtSnapshot = { run: { items: test.map(item => questions.indexOf(item)), idx, answers, flags, mode, showFeedback, deadline: deadline.current, stage }, attempts }
+    const items = test.map(item => {
+      const byId = item.id ? activeQuestions.findIndex(q => q.id === item.id) : -1
+      if (byId >= 0) return byId
+      const localIndex = questions.findIndex(q => (q.id && item.id && q.id === item.id) || q.prompt === item.prompt)
+      return localIndex
+    }).filter(i => i >= 0)
+    const questionIds = test.map(item => item.id).filter((id): id is string => Boolean(id))
+    const snapshot: CbtSnapshot = { run: { items, questionIds, idx, answers, flags, mode, showFeedback, deadline: deadline.current, stage, seed: cbtSeed || undefined, courseCode: course.code }, attempts }
     setCbtError(saveLocal('cbt', snapshot))
-  }, [test, idx, answers, flags, mode, showFeedback, stage, attempts])
+  }, [test, idx, answers, flags, mode, showFeedback, stage, attempts, cbtSeed, activeQuestions, course.code])
 
-  function courseQuestions(code = course.code) { return questions.filter(q => (q.courseCode ?? 'MTH101') === code) }
-  function start(items: Question[], nextMode = setupMode) {
+  function courseQuestions(code = course.code) {
+    return (code === course.code ? activeQuestions : questions.filter(q => (q.courseCode ?? 'MTH101') === code)) as Question[]
+  }
+  function start(items: Question[], nextMode = setupMode, seed = createCbtRandomSeed(), timeLimitSeconds = items.length * 60) {
     if (!items.length) return
     completed.current = false; sampleReview.current = false; setAutoSubmitted(false)
-    deadline.current = Date.now() + items.length * 60000
+    setCbtSeed(seed)
+    deadline.current = Date.now() + timeLimitSeconds * 1000
     setMode(nextMode); setTest(items); setIdx(0); setAnswers({}); setFlags([]); setElapsedSeconds(0)
-    setSeconds(items.length * 60); setDialog(null); setStage('active'); navigate('cbt')
+    setSeconds(timeLimitSeconds); setDialog(null); setStage('active'); navigate('cbt')
   }
   function updateMistakeBank() {
     const next = mistakeBank.map(entry => ({ ...entry }))
@@ -198,6 +217,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       score,
       total: test.length,
       autoSubmitted: wasAutoSubmitted,
+      seed: cbtSeed || undefined,
       topics: scoreTopics(test, missed),
       missed: missed.map(questionKey),
     }
@@ -230,6 +250,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       const sample = pool.slice(0, Math.min(3, pool.length))
       if (!sample.length) { navigate('cbt'); return }
       sampleReview.current = true
+      setCbtSeed('sample-review')
       setTest(sample)
       setIdx(0)
       const demoAnswers = sample.reduce<Record<number, number>>((acc, item, i) => {
@@ -284,6 +305,26 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
     const drill = Array.from({ length: Math.min(5, Math.max(base.length, 1)) }, (_, i) => base[i % base.length]).filter(Boolean)
     start(drill, 'Practice mode')
   }
+
+  async function reportQuestion(question: Question) {
+    const q = question as Question & { sourceMaterialId?: string }
+    const id = q.id
+    if (!id) { setReportNotice('This local practice question cannot be reported yet. Publish it to the verified question bank first.'); return }
+    const client = createClient()
+    if (!client) { setReportNotice('Connect Supabase to report question issues.'); return }
+    const { data: { user } } = await client.auth.getUser()
+    if (!user) { setReportNotice('Sign in with a FUTKIT account to report a question issue. (Student sign-in is optional; study access remains open.)'); return }
+    const reasonInput = window.prompt('Report issue: enter one of answer_key, question_text, options, explanation, other', 'answer_key')
+    if (!reasonInput) return
+    const reason = ['answer_key','question_text','options','explanation','other'].includes(reasonInput) ? reasonInput as 'answer_key'|'question_text'|'options'|'explanation'|'other' : 'other'
+    const details = window.prompt('Optional details for the admin reviewer (source/reference):', '') ?? ''
+    try {
+      await createCbtQuestionReport(client, id, user.id, reason, details)
+      setReportNotice('Question issue reported. An administrator will review it.')
+    } catch (error) {
+      setReportNotice(error instanceof Error ? error.message : 'Could not report this question.')
+    }
+  }
   function resumeFile(target: ResumeTarget) {
     const code = target.courseCode || 'MTH101'
     router.push(`/courses/${encodeURIComponent(code)}/read/${encodeURIComponent(target.id)}?page=${target.lastPage}`)
@@ -297,8 +338,16 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
       if (setupMode === 'Retake missed questions') retakeMissed()
       else {
         const pool = courseQuestions()
-        const count = Math.max(1, Math.min(Number(size) || pool.length, pool.length || 1))
-        start(pool.slice(0, count), setupMode)
+        if (setupMode === 'Exam mode') {
+          const blueprint = questionBank.blueprint
+            ? { ...questionBank.blueprint, questionCount: Math.min(Math.max(1, Number(size) || questionBank.blueprint.questionCount), pool.length || 1) }
+            : { courseId: course.id ?? course.code, questionCount: Math.max(1, Math.min(Number(size) || 40, pool.length || 1)), timeLimitMinutes: Math.max(1, Math.min(Number(size) || 40, pool.length || 1)), shuffleQuestions: true, shuffleOptions: false }
+          const prepared = prepareCbtExam(pool, blueprint, createCbtRandomSeed())
+          start(prepared.questions, setupMode, prepared.seed, prepared.timeLimitSeconds)
+        } else {
+          const count = Math.max(1, Math.min(Number(size) || pool.length, pool.length || 1))
+          start(pool.slice(0, count), setupMode, createCbtRandomSeed(), count * 60)
+        }
       }
     }} /></Modal>
     if (dialog === 'submit') return <Modal title={mode === 'Exam mode' ? 'Submit your exam?' : 'Submit your test?'} close={() => setDialog(null)}><CbtSubmitBody unanswered={test.length - Object.keys(answers).length} flagged={flags.length} examMode={mode === 'Exam mode'} onBack={() => setDialog(null)} onSubmit={() => finishTest(false)} /></Modal>
@@ -322,7 +371,9 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
 
       {screen === 'course' && <CourseDetailScreen catalog={catalog} liveMaterials={live.materials.filter(m => m.courses?.code === course.code)} course={course} tab={tab} onTabChange={setTab} offline={offline} saving={saving} offlineMessage={offlineMessage} attempts={attempts} cbtStage={stage} onOpenCourse={openCourse} onOpenNote={openNote} onSaveNote={saveNote} onPractice={() => { navigate('cbt'); if (stage === 'intro') setDialog('setup') }} onBrowse={browse} />}
 
-      {screen === 'cbt' && <CbtScreen courseCode={course.code} courseTitle={course.title} questionCount={courseQuestions().length} availableCourses={catalog.map(c => ({ code: c.code, title: c.title, cbt: c.cbt }))} onSelectCourse={code => { const found = catalog.find(c => c.code === code); if (found) { setCourse(found); setStage('intro'); setDialog(null); navigate('cbt'); router.push(`/cbt/${found.code.toLowerCase()}`) } }} stage={stage} mode={mode} seconds={seconds} elapsedSeconds={elapsedSeconds} showFeedback={showFeedback} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.filter(e => (e.question.courseCode ?? 'MTH101') === course.code).length} history={cbtHistory.filter(h => !h.courseCode || h.courseCode === course.code)} topicScores={topicScores} autoSubmitted={autoSubmitted} onConfigure={() => setDialog('setup')} onFinish={requestFinish} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : requestFinish()} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} />}
+      {screen === 'cbt' && questionBank.error && <p role="alert" className="mb-4 rounded-xl bg-error p-3 text-sm font-bold text-error-ink">{questionBank.error}</p>}
+      {screen === 'cbt' && reportNotice && <p role="status" className="mb-4 rounded-xl bg-soft p-3 text-sm font-bold text-ink">{reportNotice}</p>}
+      {screen === 'cbt' && <CbtScreen courseCode={course.code} courseTitle={course.title} questionCount={courseQuestions().length} availableCourses={catalog.map(c => ({ code: c.code, title: c.title, cbt: c.cbt }))} onSelectCourse={code => { const found = catalog.find(c => c.code === code); if (found) { setCourse(found); setStage('intro'); setDialog(null); setReportNotice(''); navigate('cbt'); router.push(`/cbt/${found.code.toLowerCase()}`) } }} stage={stage} mode={mode} seconds={seconds} elapsedSeconds={elapsedSeconds} showFeedback={showFeedback} test={test} idx={idx} answers={answers} flags={flags} missed={missed} score={score} sampleReview={sampleReview.current} mistakeCount={mistakeBank.filter(e => (e.question.courseCode ?? 'MTH101') === course.code).length} history={cbtHistory.filter(h => !h.courseCode || h.courseCode === course.code)} topicScores={topicScores} autoSubmitted={autoSubmitted} questionSource={questionBank.source} questionNotice={questionBank.notice} onConfigure={() => setDialog('setup')} onFinish={requestFinish} onSelectAnswer={i => setAnswers({ ...answers, [idx]: i })} onPrevious={() => setIdx(idx - 1)} onNext={() => idx + 1 < test.length ? setIdx(idx + 1) : requestFinish()} onToggleFlag={() => setFlags(flags.includes(idx) ? flags.filter(f => f !== idx) : [...flags, idx])} onGoTo={setIdx} onReview={review} onRetakeFailed={() => start(missed, 'Practice mode')} onRetakeMissed={retakeMissed} onFixWeakTopic={fixWeakTopic} onNewTest={() => setDialog('setup')} onReportQuestion={q => void reportQuestion(q)} />}
 
       {screen === 'tools' && <ToolsScreen catalog={catalog} tool={tool} onSelectTool={selectTool} scope={profile} offline={offline} recentNotes={recentNotes} offlineMessage={offlineMessage} offlineError={offlineError} saving={saving} onOpenNote={openNote} onSaveNote={saveNote} onRemoveNote={removeNote} onOpenCourse={c => openCourse(c)} />}
 

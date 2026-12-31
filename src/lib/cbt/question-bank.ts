@@ -160,7 +160,7 @@ export function createCbtRandomSeed(): string {
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function prepareCbtExam<T extends SourcedCbtQuestion>(
+export function prepareCbtExam<T extends Question & { id?: string; sourceMaterialId?: string; sourceMaterialTitle?: string; sourcePage?: number | null; verified?: boolean; difficulty?: "easy" | "medium" | "hard" }>(
   bank: readonly T[],
   blueprint: CbtCourseBlueprint | null,
   seed: string,

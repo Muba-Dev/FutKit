@@ -9,6 +9,7 @@ export type AttemptRecord = {
   score: number;
   total: number;
   autoSubmitted?: boolean;
+  seed?: string;
   topics: TopicScore[];
   missed: string[];
 };
