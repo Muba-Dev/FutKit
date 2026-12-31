@@ -3,7 +3,7 @@ import { Icon } from '@/components/icons'
 import { btn } from '@/lib/ui-styles'
 import { GPA_GRADES, type GpaCourse, type GpaGrade } from '@/lib/gpa'
 
-const rowGrid = 'grid grid-cols-[minmax(0,1fr)_44px_52px_34px] items-center gap-1.5 @min-[600px]:grid-cols-[minmax(0,1fr)_76px_76px_38px] @min-[600px]:gap-2'
+const rowGrid = 'grid grid-cols-[minmax(0,1fr)_44px_52px_34px] items-center gap-1.5 @[600px]:grid-cols-[minmax(0,1fr)_76px_76px_38px] @[600px]:gap-2'
 const cell = 'min-h-9 w-full min-w-0 rounded-lg border border-line bg-paper px-2 text-sm text-ink sm:min-h-10'
 
 export function GpaCourseTable({
@@ -29,7 +29,7 @@ export function GpaCourseTable({
         <h3 className="text-sm font-extrabold sm:text-base">Semester courses</h3>
         <span className="text-[11px] font-bold text-muted">A=5 · B=4 · C=3 · D=2 · E=1 · F=0</span>
       </div>
-      <div aria-hidden="true" className={`${rowGrid} mb-1 hidden px-0.5 text-[11px] font-bold text-muted @min-[600px]:grid`}>
+      <div aria-hidden="true" className={`${rowGrid} mb-1 hidden px-0.5 text-[11px] font-bold text-muted @[600px]:grid`}>
         <span>Course code</span><span>Units</span><span>Grade</span><span />
       </div>
       <div className="grid gap-1.5 sm:gap-2">

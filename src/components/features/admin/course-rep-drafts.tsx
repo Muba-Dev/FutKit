@@ -61,7 +61,7 @@ export function CourseRepDrafts() {
     if(fileInput.current)fileInput.current.value=''
     setMessage('Draft saved in this browser. Nothing was uploaded or verified.')
   }
-  return <div className="grid gap-3 @min-[720px]:grid-cols-2">
+  return <div className="grid gap-3 @[720px]:grid-cols-2">
     <form noValidate className={`${card} grid gap-3`} onSubmit={e=>{e.preventDefault();void createDraft()}}>
       <h2 className="text-lg font-extrabold">New resource draft</h2>
       <div className="grid grid-cols-2 gap-2">

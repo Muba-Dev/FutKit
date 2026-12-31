@@ -55,7 +55,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [saving, setSaving] = useState('')
   const [offlineMessage, setOfflineMessage] = useState('')
   const [offlineError, setOfflineError] = useState('')
-  const [online, setOnline] = useState(() => navigator.onLine)
+  const [online, setOnline] = useState(true)
   const [searchFocus, setSearchFocus] = useState(false)
   const deadline = useRef(canRestoreRun ? (restored.run?.deadline ?? 0) : 0)
   const completed = useRef(canRestoreRun ? (restored.run?.stage === 'results') : false)
@@ -75,7 +75,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   const [idx, setIdx] = useState(canRestoreRun ? (restored.run?.idx ?? 0) : 0)
   const [answers, setAnswers] = useState<Record<number, number>>(canRestoreRun ? (restored.run?.answers ?? {}) : {})
   const [flags, setFlags] = useState<number[]>(canRestoreRun ? (restored.run?.flags ?? []) : [])
-  const [seconds, setSeconds] = useState(() => Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)))
+  const [seconds, setSeconds] = useState(0)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [attempts, setAttempts] = useState(restored.attempts)
   const [cbtHistory, setCbtHistory] = useState<AttemptRecord[]>(readCbtHistory)
@@ -148,6 +148,7 @@ function App({ initialScreen, initialTool }: { initialScreen?: Screen; initialTo
   }, [pathname, catalog])
   useEffect(() => {
     const update = () => { setOnline(navigator.onLine); setResumeTarget(getResumeTarget()) }
+    update()
     window.addEventListener('online', update); window.addEventListener('offline', update)
     return () => { window.removeEventListener('online', update); window.removeEventListener('offline', update) }
   }, [])

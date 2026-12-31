@@ -32,6 +32,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var d=document.documentElement;var t=localStorage.getItem('futkit:dark');if(t===null)t=localStorage.getItem('fut-study:dark');if(t==='true'){d.dataset.theme='dark';d.style.colorScheme='dark';}else{d.dataset.theme='light';}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-screen bg-canvas text-ink antialiased">
         {children}
         <PwaInstall />

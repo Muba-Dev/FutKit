@@ -36,7 +36,7 @@ export function GpaSummaryStrip({ summary }: { summary: GpaSummary }) {
         <p className="text-[11px] font-extrabold uppercase tracking-widest text-muted">At a glance · 5.00 scale</p>
         <ClassificationPill classification={summary.classification} />
       </div>
-      <div className="grid grid-cols-2 gap-2 @min-[560px]:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 @[560px]:grid-cols-3">
         <Metric label="Semester GPA" value={summary.semesterGpa !== null ? summary.semesterGpa.toFixed(2) : '—'} suffix="/ 5.00" accent />
         <Metric label="Cumulative CGPA" value={summary.cgpa !== null ? summary.cgpa.toFixed(2) : '—'} suffix="/ 5.00" accent />
         <Metric label="Total units" value={String(summary.cumulativeUnits)} suffix="units" />

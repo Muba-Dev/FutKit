@@ -68,7 +68,7 @@ export function HubScreen({
       monoLabel
     />
     <article className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/60 bg-warm px-3 py-2 text-warm-ink"><span className="flex items-center gap-2 text-xs font-extrabold tracking-wider"><Icon name="clock" size={16} /> EXAM COUNTDOWN</span><span className="text-sm font-extrabold tabular-nums">{days} days · {examDateLabel}</span></article>
-    <div className="grid gap-3 @min-[620px]:grid-cols-[minmax(0,1.4fr)_minmax(220px,.6fr)]">
+    <div className="grid gap-3 @[620px]:grid-cols-[minmax(0,1.4fr)_minmax(220px,.6fr)]">
       <article className="relative isolate grid content-start justify-items-start gap-2 rounded-2xl border border-indigo-400/30 bg-[linear-gradient(125deg,#1e1b4b,#3b2d73)] p-4 text-white sm:p-5">
         <span className="inline-flex items-center gap-2 rounded-full border border-indigo-300/40 bg-[#504285] px-2.5 py-1 text-xs font-extrabold"><Icon name={resumeTarget ? 'file' : 'book'} size={14} /> {resumeTarget ? 'CONTINUE READING' : 'CONTINUE STUDYING'}</span>
         <div>
@@ -99,17 +99,17 @@ export function HubScreen({
     <div className="mt-3 grid grid-cols-3 gap-2">
       {[{ label: 'Verified files', value: verifiedCount }, { label: 'Pinned courses', value: saved.length }, { label: 'CBT attempts', value: attemptCount }].map(s => <div key={s.label} className="rounded-xl border border-line bg-paper px-3 py-2 text-center"><p className="text-lg font-extrabold tabular-nums">{s.value}</p><p className="text-[11px] font-bold text-muted">{s.label}</p></div>)}
     </div>
-    <div className="mt-3 grid grid-cols-2 gap-2 @min-[760px]:grid-cols-4">{(() => {
+    <div className="mt-3 grid grid-cols-2 gap-2 @[760px]:grid-cols-4">{(() => {
       const focusCourse = pinned[0] ?? otherPinned[0] ?? catalog.find(c => (materialCounts[c.code] ?? 0) > 0) ?? catalog.find(c => c.cbt) ?? catalog[0]
       return [{ label: 'CBT practice', icon: 'zap', action: () => onOpenCourse(focusCourse, 2) }, { label: 'Past questions', icon: 'file', action: () => onOpenCourse(focusCourse, 1) }, { label: 'CGPA calculator', icon: 'tools', action: () => onSelectTool('CGPA calculator') }, { label: 'Offline downloads', icon: 'download', action: () => onSelectTool('Offline library') }].map(t => <button className={`${btn} justify-start bg-paper text-left`} key={t.label} onClick={t.action}><span className="shrink-0"><Icon name={t.icon} /></span>{t.label}</button>)
     })()}</div>
     {(target || highCreditCourses.length > 0) && <section className="mt-4 rounded-2xl border border-line bg-paper p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-extrabold">Grade strategy</h3>{target ? <span className="rounded-full bg-success px-2.5 py-1 text-xs font-bold text-success-ink">Target CGPA {target}</span> : <span className="text-xs text-muted">Set a target in Tools</span>}</div>{highCreditCourses.length > 0 && <p className="mt-2 text-sm text-muted">Protect your CGPA in high-impact 3-unit courses: {highCreditCourses.map(c => c.code).join(', ')}.</p>}</section>}
     <h3 className="mt-5 mb-2 font-extrabold">Pinned this semester</h3>
-    <div className="grid gap-3 @min-[580px]:grid-cols-2">{pinned.map(c => <CourseCard key={c.code} c={c} saved={saved.includes(c.code)} materialCount={materialCounts[c.code]} onToggleBookmark={() => onToggleBookmark(c.code)} onOpen={() => onOpenCourse(c)} />)}</div>
+    <div className="grid gap-3 @[580px]:grid-cols-2">{pinned.map(c => <CourseCard key={c.code} c={c} saved={saved.includes(c.code)} materialCount={materialCounts[c.code]} onToggleBookmark={() => onToggleBookmark(c.code)} onOpen={() => onOpenCourse(c)} />)}</div>
     {!pinned.length && <p className={quiet}>No pinned courses for {level}, {semester} semester yet. Browse the course directory and tap the bookmark on any course.</p>}
     {otherPinned.length > 0 && <>
       <h3 className="mt-4 mb-2 font-extrabold">Other pinned courses</h3>
-      <div className="grid gap-3 @min-[580px]:grid-cols-2">{otherPinned.map(c => <CourseCard key={c.code} c={c} saved materialCount={materialCounts[c.code]} onToggleBookmark={() => onToggleBookmark(c.code)} onOpen={() => onOpenCourse(c)} />)}</div>
+      <div className="grid gap-3 @[580px]:grid-cols-2">{otherPinned.map(c => <CourseCard key={c.code} c={c} saved materialCount={materialCounts[c.code]} onToggleBookmark={() => onToggleBookmark(c.code)} onOpen={() => onOpenCourse(c)} />)}</div>
     </>}
   </>
 }

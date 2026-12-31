@@ -44,7 +44,7 @@ export function GpaPriorPanel({
         {hasPrior ? `${(summary.priorPoints / summary.priorUnits).toFixed(2)} CGPA over ${summary.priorUnits} prior units applied` : 'For returning students — leave empty if this is your first semester'}
       </p>
       {open && (
-        <div id="prior-cgpa-panel" className="mt-3 grid gap-2 border-t border-line pt-3 @min-[480px]:grid-cols-2">
+        <div id="prior-cgpa-panel" className="mt-3 grid gap-2 border-t border-line pt-3 @[480px]:grid-cols-2">
           <label className="grid gap-1 text-xs font-bold text-muted">
             Prior CGPA (0.00 – 5.00)
             <input
@@ -70,14 +70,14 @@ export function GpaPriorPanel({
             />
           </label>
           {(summary.priorIncomplete || summary.priorCgpaInvalid || summary.priorUnitsInvalid) && (
-            <p role="alert" className="rounded-lg bg-warm px-2.5 py-1.5 text-xs font-semibold text-warm-ink @min-[480px]:col-span-2">
+            <p role="alert" className="rounded-lg bg-warm px-2.5 py-1.5 text-xs font-semibold text-warm-ink @[480px]:col-span-2">
               Enter both a valid prior CGPA (0.00–5.00) and whole prior units to include them in your CGPA.
             </p>
           )}
 
-          <div className="grid gap-1.5 border-t border-line pt-2.5 @min-[480px]:col-span-2">
+          <div className="grid gap-1.5 border-t border-line pt-2.5 @[480px]:col-span-2">
             <p className="text-xs font-extrabold">Carryover / retake handling</p>
-            <div role="radiogroup" aria-label="Carryover and retake handling" className="grid gap-1.5 @min-[480px]:grid-cols-2">
+            <div role="radiogroup" aria-label="Carryover and retake handling" className="grid gap-1.5 @[480px]:grid-cols-2">
               {RETAKE_POLICY_OPTIONS.map(option => (
                 <label key={option.mode} className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2 text-[11px] ${retakePolicy === option.mode ? 'border-brand bg-soft/70' : 'border-line'}`}>
                   <input

@@ -54,7 +54,7 @@ export function AdminPageClient() {
       </div>
 
       {!isAllowed ? (
-        <div className="grid gap-4 @min-[760px]:grid-cols-[minmax(0,420px)_minmax(0,360px)]">
+        <div className="grid gap-4 @[760px]:grid-cols-[minmax(0,420px)_minmax(0,360px)]">
           {signedIn ? (
             <article className={`${card} max-w-md`}>
               <p className="font-extrabold">Administrator role required</p>

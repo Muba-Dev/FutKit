@@ -24,11 +24,11 @@ export function GpaCalculator({ calc }: { calc: GpaCalculator }) {
     : 'bg-soft text-ink'
 
   return (
-    <div className="grid gap-3 @min-[880px]:gap-4">
+    <div className="grid gap-3 @[880px]:gap-4">
       <GpaSummaryStrip summary={summary} />
 
-      <div className="grid items-start gap-3 @min-[880px]:grid-cols-[1.2fr_0.9fr] @min-[880px]:gap-4">
-        <div className="grid gap-3 @min-[880px]:gap-4">
+      <div className="grid items-start gap-3 @[880px]:grid-cols-[1.2fr_0.9fr] @[880px]:gap-4">
+        <div className="grid gap-3 @[880px]:gap-4">
           <GpaCourseTable
             courses={state.courses}
             invalidUnits={summary.invalidCourseUnits}
@@ -49,7 +49,7 @@ export function GpaCalculator({ calc }: { calc: GpaCalculator }) {
           />
         </div>
 
-        <div className="grid gap-3 @min-[880px]:gap-4">
+        <div className="grid gap-3 @[880px]:gap-4">
           <GpaPredictor target={state.target} onChange={calc.updateTarget} prediction={prediction} />
 
           <section aria-label="Calculator actions" className="rounded-2xl border border-line bg-paper p-3 shadow-[0_2px_4px_#0f172a05] sm:p-4">

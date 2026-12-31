@@ -118,7 +118,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
   }
 
   return (
-    <div className="grid gap-3 @min-[900px]:grid-cols-[1fr_1.2fr] @min-[900px]:gap-4">
+    <div className="grid gap-3 @[900px]:grid-cols-[1fr_1.2fr] @[900px]:gap-4">
       <article className={card}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold">Upload study resources</h2>
@@ -132,7 +132,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
               {courses.map(c => <option key={c.id} value={c.id}>{c.code} · {c.title} ({c.level})</option>)}
             </select>
           </label>
-          <div className="grid gap-2.5 @min-[440px]:grid-cols-2">
+          <div className="grid gap-2.5 @[440px]:grid-cols-2">
             <label className="grid gap-1 text-sm font-bold">
               Material type
               <select className={field} value={type} onChange={e => setType(e.target.value as DbMaterial["type"])}>
@@ -146,7 +146,7 @@ export function SupabaseAdminPortal({ auth }: { auth: AuthState }) {
               <input className={field} placeholder="e.g. 2023/2024" value={session} onChange={e => setSession(e.target.value)} />
             </label>
           </div>
-          <div className="grid gap-2.5 @min-[440px]:grid-cols-2">
+          <div className="grid gap-2.5 @[440px]:grid-cols-2">
             <label className="grid gap-1 text-sm font-bold">
               Semester
               <select className={field} value={semester} onChange={e => setSemester(e.target.value as "1st" | "2nd")}>
